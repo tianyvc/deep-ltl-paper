@@ -1,0 +1,36 @@
+% Structural example only; accepting transitions remain the acceptance definition.
+\begin{minipage}[t]{.48\linewidth}
+\centering
+\begin{tikzpicture}[x=\linewidth,y=1cm,>=stealth,
+ every node/.style={font=\footnotesize,align=center}]
+\node[circle,draw,fill=blue!8,inner sep=3pt] (a) at (.12,0) {$q_0$};
+\node[circle,draw,fill=green!8,inner sep=3pt] (b) at (.5,0) {$q_1$};
+\node[circle,draw,fill=orange!12,inner sep=3pt] (c) at (.88,0) {$q_2$};
+\draw[->] (a) -- node[above,font=\scriptsize]{progress} (b);
+\draw[->] (b) -- node[above,font=\scriptsize]{progress} (c);
+\draw[->] (a) to[bend right=45] node[below,font=\scriptsize]{$\epsilon$} (b);
+\draw[->] (b) to[out=65,in=115,looseness=5] node[above,font=\scriptsize]{remaining} (b);
+\node[text width=.98\linewidth,inner sep=0pt,font=\footnotesize] at (.5,-1.60)
+ {Distances $(2,1,0)$; $Q_F=\{q_2\}$\\4D nodes; 6D edges + guards\\GATv2: 1/2/3 hops $\to$ pooling};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}
+\centering
+\begin{tikzpicture}[x=.65\linewidth,y=2.3cm,>=stealth,
+ every node/.style={font=\footnotesize}]
+\draw[->] (0,0) -- (1.13,0) node[right]{$p$};
+\draw[->] (0,0) -- (0,1.13) node[above]{$\beta(p)$};
+\draw[gray!45,dashed] (0,.5) -- (1,.5);
+\draw[gray!45,dashed] (.5,0) -- (.5,1);
+\draw[very thick,violet,domain=0:1,samples=61] plot (\x,{1/(1+exp(-3*(\x-.5)))});
+\fill[violet] (0,.1824255) circle[radius=1.3pt];
+\fill[violet] (.5,.5) circle[radius=1.3pt];
+\fill[violet] (1,.8175745) circle[radius=1.3pt];
+\node[left] at (0,0) {$0$};
+\node[left] at (0,.5) {$0.5$};
+\node[below] at (.5,0) {$0.5$};
+\node[below] at (1,0) {$1$};
+\node[above right,font=\scriptsize] at (0,.1824) {$0.1824$};
+\node[above left,font=\scriptsize] at (1,.8176) {$0.8176$};
+\end{tikzpicture}
+\end{minipage}

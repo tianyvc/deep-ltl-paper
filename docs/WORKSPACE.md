@@ -2,9 +2,9 @@
 
 ## 1. 目录职责
 
-论文只以 `overleaf/HiLTL-final/` 为基准；投稿适配从它新建目标版本，避免覆盖作者确认稿。`src/`、`configurations/`、`scripts/`、`tests/` 为维护主线；`eval_datasets/`、`results/reference/` 为原始资源。`results/validation/` 存紧凑运行证据，`results/submission/` 存终稿哈希、编译结果、投稿官网快照和文献核查证据。
+论文只以 `overleaf/HiLTL-final/` 为基准；`overleaf/HiLTL-ISJ/` 和 `overleaf/HiLTL-PAKDD/` 是由它派生的目标适配稿，修改对照见 [PAPER_VERSIONS.md](PAPER_VERSIONS.md)。`src/`、`configurations/`、`scripts/`、`tests/` 为维护主线；`eval_datasets/`、`results/reference/` 为原始资源。`results/validation/` 存紧凑运行证据，`results/submission/` 存终稿哈希、编译结果、投稿官网快照和文献核查证据。
 
-只维护方法、验证、投稿、本说明四份项目文档，README负责入口和使用；排查不再新增长期MD。AGENTS.md与第三方README/许可证为必要元信息。新实验放忽略的 `experiments/<唯一名称>/`，保留配置、seed、checkpoint哈希、逐回合和失败记录；精选紧凑证据再进入results，不提交权重、缓存或成套编译中间文件。
+项目文档维护方法、验证、投稿指南、论文版本对照和本说明；README负责入口和使用，排查不再新增长期MD。AGENTS.md与第三方README/许可证为必要元信息。新实验放忽略的 `experiments/<唯一名称>/`，保留配置、seed、checkpoint哈希、逐回合和失败记录；精选紧凑证据再进入results，不提交权重、缓存或成套编译中间文件。论文适配稿的成品PDF随源码保留，编译中间文件及可重建ZIP导出放experiments。
 
 ## 2. 可恢复归档
 

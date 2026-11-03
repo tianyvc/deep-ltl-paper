@@ -1,0 +1,350 @@
+% IEEE Systems Journal adaptation of HiLTL-final (author-confirmed long version).
+% Target: at most 8 pages, including references. Author details remain pending.
+% Source-range comments refer to HiLTL-final/LTL/manuscript.tex, not PDF pages.
+\documentclass[journal,10pt]{IEEEtran}
+\pdfminorversion=7
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array}
+\usepackage{tikz}
+\usepackage{algorithm,algorithmic}
+\usepackage{cite}
+\usepackage{xurl}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\newcommand{\ind}{\mathbb I}
+\newcommand{\vs}{V_{\mathrm{short}}}
+\newcommand{\vl}{V_{\mathrm{long}}}
+
+\begin{document}
+\title{HiLTL: Hierarchical Temporal Logic Integration for LTL Satisfaction in Reinforcement Learning}
+% ISJ uses single-anonymous review: replace these placeholders before submission.
+\author{Author Names (to be supplied)%
+\thanks{Affiliations, corresponding author, and contact details to be supplied before submission.}}
+\maketitle
+
+% Long version: 39--40; expanded only with method, results, and limits already stated there.
+\begin{abstract}
+Learning policies that satisfy linear temporal logic specifications requires representations of task structure and estimates of long-horizon return. This study presents a hierarchical neuro-symbolic framework that augments reach--avoid sequence conditioning with semantic automaton representations and progress-dependent value fusion. A graph encoder represents node roles, transition types, and guards through edge-conditioned attention. Two value pathways estimate discounted return using one-step temporal-difference targets and completed-episode Monte Carlo targets, respectively. A fixed sigmoid gate varies their weights with structural proximity to accepting-transition targets, while optional history encoding records visited logical states. The reported aggregate comparison on the ZoneEnv navigation environment gives a success rate of 0.993 for the hierarchical value and tracking configuration, compared with 0.933 for the internal baseline, a relative improvement of 6.4\%. Means across environments and single-task component removals provide further descriptive comparisons. Additional multi-layer pooling does not consistently improve performance across configurations. The results motivate value learning conditioned on progress for the tested control tasks specified by logic; finite trajectory examples do not establish infinite-horizon satisfaction, safety guarantees, or general scalability to larger automata.
+\end{abstract}
+\begin{IEEEkeywords}
+Linear temporal logic, reinforcement learning, graph neural networks, neuro-symbolic learning, automata, value estimation.
+\end{IEEEkeywords}
+
+% Long version: 65--95. Preserve the three related-work threads and contributions.
+\section{Introduction}
+\label{sec:introduction}
+Linear temporal logic (LTL) expresses safety, liveness, and ordering requirements for sequential decision making~\cite{Pnueli1977,Baier2008}. A reusable task-conditioned policy should combine environmental observations with the logical requirements that remain to be satisfied. Automata expose this context, but their topology alone does not distinguish transition roles or determine how return should be estimated over an extended task. DeepLTL~\cite{deepltl} provides a reach--avoid sequence-conditioning backbone and automaton-based sequence selection. HiLTL retains this backbone and augments its representations and critic.
+
+Two design goals motivate the framework. First, node roles, transition guards, progress edges, and epsilon choices should be available to the graph encoder rather than represented by untyped connectivity alone. Second, environmental observations and logical context should jointly inform value learning. One-step bootstrapping and completed-episode returns offer different supervision for this purpose; structural proximity provides a simple rule for varying their influence without learning an additional gate.
+
+HiLTL makes three connected contributions: (1) a semantically enhanced graph encoder (SE-GNN) with explicit node and transition features; (2) two estimates of discounted return trained with temporal-difference (TD) and Monte Carlo (MC) targets; and (3) fixed sigmoid fusion conditioned on automaton proximity. The two value pathways and gate form the Long--Short Term Fusion architecture. Multi-layer pooling and logical-history encoding provide configurable structural and temporal context. The reported aggregate ZoneEnv comparison favors hierarchical value learning with tracking: SR increases from 0.933 to 0.993, a 6.4\% relative gain. Cross-environment results and component removal complement this comparison; enabling every component is not consistently beneficial.
+
+\section{Related Work}
+\label{sec:related}
+\textbf{Logic-conditioned reinforcement learning.}
+Model-free LTL control synthesis~\cite{bozkurt2020control} and learning for omega-regular objectives~\cite{Hahn2021} connect policy optimization with automata-based objectives. LTL2Action~\cite{Vaezipoor2021} learns formula-conditioned policies; GCRL-LTL~\cite{Qiu2023} uses goal-conditioned composition. Compositional logical learning~\cite{Jothimurugan2021} and automaton embeddings~\cite{Yalcinkaya2024} offer related task interfaces. Reward machines~\cite{Icarte2022}, formal reward languages~\cite{IcarteRewardMachines2019}, LTL-based multi-task teaching~\cite{Toro2020}, and non-Markovian reward learning~\cite{Gaon2020} expose task structure through rewards and memory. HiLTL instead retains DeepLTL's inherited rewards and sequence conditioning while studying semantic graph context and value fusion.
+
+\textbf{Graph representations.}
+Graph convolutions~\cite{Kipf2017}, inductive neighborhood aggregation~\cite{Hamilton2017}, and message passing~\cite{Gilmer2017} motivate structure-aware encoders. Higher-order graph models~\cite{morris2019weisfeiler}, expressiveness surveys~\cite{sato2020survey}, and learned structural encodings~\cite{Dwivedi2023} distinguish topology from informative features. Graph transformers~\cite{ying2021transformers,rampavsek2022recipe} further broaden this design space. HiLTL uses edge-conditioned GATv2~\cite{Brody2022} with explicit automaton semantics. Its contribution is this task-specific representation and its use in the critic, rather than a new general graph-attention operator.
+
+\textbf{Temporal abstraction and guarantees.}
+Options~\cite{Sutton2018,Bacon2017}, data-efficient hierarchical control~\cite{Nachum2018}, and FeUdal policies~\cite{Vezhnevets2017} organize behavior over different timescales. HiLTL's short/long terminology distinguishes value inputs and supervision; it does not require a learned hierarchy of options. Logic-guided certified learning~\cite{HasanbeigCertified2021} and neural-network verification~\cite{katz2017reluplex} address correctness through additional formal machinery. Conditioning a neural policy on an automaton does not itself supply those guarantees. Figure~\ref{fig:architecture} locates the added representations and value pathways within the inherited actor--critic framework.
+
+\begin{figure*}[tb]
+\centering
+\input{architecture}
+\caption{HiLTL representation and value pathways. Both heads receive environmental and logical context; optional history and multi-layer pooling follow the configuration. The fused value supplies the PPO critic, while the actor retains a separate output path.}
+\label{fig:architecture}
+\end{figure*}
+
+% Long version: 104--152; remove duplicate gate definitions and legacy distance aliases.
+\section{Problem and Structural Context}
+\label{sec:problem}
+Let the environment be an MDP $\mathcal M=(S,A,P,R,\gamma_{\mathrm{RL}})$, with labeling map $L:S\to2^{AP}$. An LTL formula $\varphi$ is translated into a transition-accepting limit-deterministic B\"uchi automaton (LDBA) $\mathcal A_\varphi=(Q,2^{AP},\delta,q_0,F_E)$~\cite{Sickert2016}; the conversion uses Rabinizer~\cite{Rabinizer2018}. Epsilon choices are handled explicitly. The product state is $(s,q)$ and the task objective is
+\begin{equation}
+\pi^*=\arg\max_\pi\Pr^\pi[\varphi\text{ is satisfied}].
+\label{eq:objective}
+\end{equation}
+B\"uchi acceptance requires infinitely many accepting transitions on an infinite run. Training uses inherited environmental and task rewards as a discounted surrogate:
+\begin{equation}
+V^\pi(s,q)=\mathbb E^\pi\!\left[\sum_{t=0}^{\infty}\gamma_{\mathrm{RL}}^t r_t\mid s_0=s,q_0=q\right].
+\label{eq:return}
+\end{equation}
+This return is not a calibrated satisfaction probability.
+
+Define $Q_F=\{q':(q,\ell,q')\in F_E\}$. Let $d(q)$ be the shortest directed hop distance to $Q_F$, including epsilon edges, with $d(q)=\infty$ if no path exists. Reverse multi-source breadth-first search computes these distances. Normalize by
+\begin{equation}
+\begin{aligned}
+D&=\max\!\left(1,\max_{q:d(q)<\infty}d(q)\right),\\
+\bar d(q)&=\min\{d(q),D\}/D,\qquad p(q)=1-\bar d(q).
+\end{aligned}
+\label{eq:distance}
+\end{equation}
+The inner empty maximum is zero. Unreachable states have $\bar d=1$ and $p=0$. These are structural distances, not physical travel times; proximity need not increase monotonically along a trajectory.
+
+% Long version: 131--137,177--249 and Appendix A graph construction.
+\section{Method}
+\subsection{Semantic Automaton Representation}
+\label{sec:graph}
+For each node, use the four-dimensional feature
+\begin{equation}
+h_v(q)=[\ind(q\in Q_F),\ind(q\in C),\ind(q=q_0),\bar d(q)],
+\label{eq:node}
+\end{equation}
+where $C$ contains states in a nontrivial strongly connected component or with a self-loop. Membership in $Q_F$ is a structural signal, not a replacement for transition acceptance. Classify edges as epsilon first; a non-epsilon edge $e=(q,\ell,q')$ is progress if $d(q')<d(q)$ and remaining otherwise. The remaining category includes self-loops, equal-distance edges, and transitions away from $Q_F$. The six-dimensional edge feature is
+\begin{equation}
+\begin{split}
+h_e(e)=[&\ind(\mathrm{progress}),\ind(\mathrm{remaining}),0,\\
+&\ind(\epsilon),\ind(q'\in Q_F),\bar d(q')].
+\end{split}
+\label{eq:edge}
+\end{equation}
+Figure~\ref{fig:semantics} illustrates the transition roles and proximity gate. The four-slot type vector has three effective categories and a reserved zero skip slot. A real edge cannot decrease shortest-hop distance by more than one, so the reserved slot is not an observed multi-hop shortcut. Guards are encoded separately and combined with structural features.
+
+For an incoming edge $j\to i$, edge-conditioned GATv2 attention~\cite{Brody2022} uses
+\begin{equation}
+\begin{aligned}
+e_{ji}&=\mathbf a^\top\operatorname{LeakyReLU}
+ (W_s\mathbf h_j+W_t\mathbf h_i+W_e\mathbf e_{ji}),\\
+\alpha_{ji}&=\frac{\exp(e_{ji})}{\sum_{k:(k,i)\in E}\exp(e_{ki})}.
+\end{aligned}
+\label{eq:attention}
+\end{equation}
+Here $\mathbf e_{ji}$ combines the guard encoding and structural edge vector. Features permit learned transition-dependent attention; a progress indicator does not guarantee a positive or larger score. Current-state conditioning enters through the node representation and value gate; fixed graph attention is not recomputed as a function of progress alone.
+
+The encoder has three GATv2 layers, residual transformations~\cite{He2016}, and layer normalization~\cite{Ba2016}:
+\begin{equation}
+\begin{aligned}
+\mathbf u^{(l+1)}&=\operatorname{GATv2}(\mathbf x^{(l)},E,\mathbf e),\\
+\mathbf x^{(l+1)}&=\operatorname{LayerNorm}\bigl(\mathbf x^{(l)}+
+\operatorname{MLP}_l(\mathbf u^{(l+1)})\bigr).
+\end{aligned}
+\label{eq:layers}
+\end{equation}
+Learnable attention pooling at layer $l$ gives
+\begin{equation}
+\mathbf z^{(l)}=\sum_i
+\operatorname{softmax}_i\!\left(\mathbf w^\top\operatorname{ReLU}
+ (W_{\mathrm{pool}}\mathbf h_i^{(l)})\right)\mathbf h_i^{(l)}.
+\label{eq:pool}
+\end{equation}
+When multi-layer pooling (MSGNN) is enabled, $\mathbf z=[\mathbf z^{(1)};\mathbf z^{(2)};\mathbf z^{(3)}]$; otherwise $\mathbf z=\mathbf z^{(3)}$. Before pooling, the layers provide at most one-, two-, and three-hop directed context. This separates local transition information from broader task structure without assigning graph hops a physical control horizon or guaranteeing global context at each node.
+
+\begin{figure*}[tb]
+\centering
+\input{semantics_gate}
+\caption{Structural context and fusion rule. Left: a partial graph illustrating epsilon-first classification, progress edges, and a remaining self-loop; it is not a translation of a task formula. Membership in $Q_F$ is a feature, not state acceptance. Right: the analytical gate $\beta=\sigma(3(p-0.5))$; the endpoint values follow the formula, not measurements.}
+\label{fig:semantics}
+\end{figure*}
+
+% Long version: 139--152,244--260,281--291 and Appendix A value estimation.
+\subsection{Value Pathways and Progress-Dependent Fusion}
+\label{sec:value}
+With environmental encoding $\mathbf s_t$ and current-node embedding $\mathbf h_{q_t}$, the pathways are
+\begin{equation}
+\begin{aligned}
+\vs(s_t,q_t)&=\operatorname{MLP}_{\mathrm{short}}([\mathbf s_t;\mathbf z;\mathbf h_{q_t}]),\\
+\vl(s_t,q_t)&=\operatorname{MLP}_{\mathrm{long}}([\mathbf s_t;p(q_t);\mathbf h_{q_t};\mathbf h_{H_t}]).
+\end{aligned}
+\label{eq:heads}
+\end{equation}
+The optional $\mathbf h_{H_t}$ encodes visited logical states $H_t=[q_0,\ldots,q_t]$ with an LSTM and is omitted without tracking. History includes repetitions, resets at episode boundaries, and advances only on actual interaction steps, not repeated forward passes. The short head may retain the inherited critic as a residual baseline. Graph and optional history arguments are implicit in $V(s,q)$.
+
+Environmental observations remain in both pathways because different physical states can share one logical state while yielding different future returns. The graph summary describes specification structure, while the current-node embedding locates the active logical context. Optional visited-state history records the executed logical path. Message-passing depth, episode history, and TD/MC supervision therefore play distinct roles; none alone defines a fixed physical planning horizon.
+
+Both heads estimate discounted return, with different inputs and supervision. Their convex fusion is
+\begin{equation}
+\begin{aligned}
+V(s,q)&=(1-\beta(q))\vs(s,q)+\beta(q)\vl(s,q),\\
+\beta(q)&=\sigma(\kappa(p(q)-\theta)),\quad \kappa=3,\ \theta=0.5.
+\end{aligned}
+\label{eq:fusion}
+\end{equation}
+The gate shifts weight toward the MC-supervised pathway as structural proximity increases, while retaining a nonzero contribution from both pathways. Its parameters are fixed; its output depends on logical proximity. Its weights at $p=0,0.5,1$ are approximately $0.1824,0.5,0.8176$. The slope $\kappa$ is distinct from reward discount $\gamma_{\mathrm{RL}}$. Neither the names short/long nor their convex combination imply an exact additive decomposition of rewards or a calibrated probability of satisfaction.
+
+\subsection{Training and Configuration Scope}
+\label{sec:training}
+The inherited reach--avoid curriculum supplies tasks at resets. Their sequence monitors provide training graphs; at evaluation, each test formula is translated to an LDBA and the inherited sequence-selection procedure supplies policy conditioning. These graphs have different roles. The actor uses environmental, sequence, and enabled graph context through its own output path; the fused estimate supplies the critic for proximal policy optimization (PPO)~\cite{Schulman2017}.
+
+For completed-episode length $T$, collection-time short-head parameters define fixed targets:
+\begin{equation}
+\begin{aligned}
+y_t&=r_t+\gamma_{\mathrm{RL}}(1-m_t)
+\operatorname{stopgrad}[\vs(s_{t+1},q_{t+1})],\\
+G_t&=\sum_{k=t}^{T-1}\gamma_{\mathrm{RL}}^{k-t}r_k.
+\end{aligned}
+\label{eq:targets}
+\end{equation}
+Here $m_t=1$ at a defined episode boundary, including a finite task horizon; a rollout boundary alone does not end an episode. Negative rewards are retained. Unfinished episodes remain buffered and are not assigned zero MC targets. Complete episodes can span policy updates, so their MC returns need not come from one frozen policy. When hierarchical value learning (HV) is enabled,
+\begin{equation}
+\mathcal L=\mathcal L_{\mathrm{PPO}}+\mathcal L_s+0.3\mathcal L_l,
+\label{eq:loss}
+\end{equation}
+where $\mathcal L_s=\operatorname{mean}(\vs-y)^2$ and $\mathcal L_l=\operatorname{mean}(\vl-G)^2$ on eligible examples. The latter is zero if no completed-episode examples are available. Algorithm~\ref{alg:training} condenses the training procedure.
+
+\begin{algorithm}[t]
+\caption{HiLTL with TD/MC value supervision}
+\label{alg:training}
+\begin{algorithmic}[1]
+\REQUIRE Reach--avoid curriculum, environment, rollout budget
+\STATE Initialize policy, graph encoder, enabled value heads, and episode buffers
+\WHILE{the training budget remains}
+\STATE Sample tasks at resets; build monitors and features using Eqs.~\eqref{eq:distance}--\eqref{eq:edge}
+\STATE Collect a vectorized rollout with actor and fused critic
+\STATE Handle epsilon choices; record rewards, old log probabilities, values, and logical context
+\STATE Advance history on interaction steps; reset it at episode boundaries
+\STATE Compute PPO advantages and returns; clip actor advantages to $[-1,1]$
+\STATE Form fixed collection-time TD targets and completed-episode MC targets using Eq.~\eqref{eq:targets}
+\STATE Retain unfinished episode buffers for subsequent collection
+\FOR{each PPO epoch and minibatch}
+\STATE Recompute graph and history representations
+\STATE Compute actor, fused-critic, and enabled auxiliary losses
+\STATE Update trainable parameters with Adam; invalidate embedding caches
+\ENDFOR
+\STATE Discard consumed completed-episode MC examples
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+
+Table~\ref{tab:aggregate} combines the configuration matrix and aggregate results. HV denotes both heads plus the fixed gate; MSGNN denotes multi-layer pooling; Track denotes logical history. Enhanced variants retain a semantic graph encoder even when MSGNN is disabled. The Options-enabled \texttt{full\_all} row is retained as a historical reference, separately from controlled comparisons of HV, MSGNN, and tracking.
+
+% Long version: 298--332; historical state counts retained with their artifact qualification.
+\section{Experiments}
+\subsection{Reported Protocol and Tasks}
+\label{sec:experiments}
+The encoder uses 64-dimensional layer outputs, four attention heads, LayerNorm, and LeakyReLU with slope $0.2$. Short and long heads each have two hidden layers, of widths 256 and 128, respectively, followed by scalar outputs. Both receive environmental and logical context. The reported protocol uses PPO, Adam~\cite{Kingma2015}, $1{,}000{,}000$ training timesteps, minibatches of 64, learning rate $3\times10^{-4}$, and ZoneEnv discount $0.998$. Actor advantages are clipped to $[-1,1]$, separately from PPO probability-ratio clipping. Evaluation means use seeds 1--5 and 500 episodes per seed. The internal baseline follows DeepLTL~\cite{deepltl}.
+
+We compare continuous-action PointLtl2-v0 (ZoneEnv), discrete-action LetterEnv, and the evaluated discrete-action FlatWorld variant. The finite-task templates for ZoneEnv/FlatWorld are
+\begin{equation}
+\begin{aligned}
+\varphi_1&=F\,\mathrm{blue}\land F\,\mathrm{green},\\
+\varphi_2&=F\,\mathrm{blue}\land F\,\mathrm{green}\land F\,\mathrm{yellow},\\
+\varphi_3&=(\neg\mathrm{blue}\ U\ \mathrm{green})\land F\,\mathrm{yellow}.
+\end{aligned}
+\label{eq:tasks}
+\end{equation}
+LetterEnv replaces blue, green, yellow by $a,b,c$. The reported LDBA sizes for these tasks are 5, 12, and 18 states, respectively. These counts depend on the translation and simplification used for the reported experiments.
+
+Success rate (SR) is the fraction of completed test episodes satisfying a finite-task objective. Secondary metrics are reported mean completion steps and cumulative reward. Relative SR gain is $100(\mathrm{SR}_{\mathrm{method}}/\mathrm{SR}_{\mathrm{reference}}-1)\%$, while absolute changes use percentage points (pp). Derived quantities use displayed values before rounding. Comparisons are descriptive; no inferential significance is claimed. LTL2Action and GCRL-LTL values are historical references from the original DeepLTL study, with different task suites and protocols, rather than matched reruns.
+
+% Long version: configuration table 262--279 and aggregate table 459--476.
+\begin{table}[tb]
+\centering
+\caption{Aggregate ZoneEnv results. H/M/T/O records HV, multi-layer pooling, tracking, and Options (1 enabled, 0 disabled). External methods are historical references; \texttt{full\_all} also enables Options.}
+\label{tab:aggregate}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & H/M/T/O & SR & Gain & Steps & Reward \\ \midrule
+LTL2Action & n/a & 0.717 & --- & 232.2 & 0.589 \\
+GCRL-LTL & n/a & 0.873 & --- & 233.5 & 0.595 \\ \midrule
+baseline & 0/0/0/0 & 0.933 & --- & 231.3 & 0.618 \\
+hv\_only & 1/0/0/0 & 0.975 & +4.5\% & 236.8 & 0.652 \\
+msgnn\_only & 0/1/0/0 & 0.954 & +2.3\% & 240.3 & 0.636 \\
+hv\_track & 1/0/1/0 & \textbf{0.993} & \textbf{+6.4\%} & 235.5 & \textbf{0.663} \\
+msgnn\_track & 0/1/1/0 & 0.962 & +3.1\% & 241.8 & 0.630 \\
+full\_no\_options & 1/1/1/0 & 0.929 & -0.4\% & 245.2 & 0.602 \\
+full\_all & 1/1/1/1 & 0.963 & +3.2\% & 243.1 & 0.648 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+% Long version: 350--434,483--521; retain descriptive rather than causal conclusions.
+\subsection{Aggregate and Cross-Environment Comparisons}
+\label{sec:results}
+In Table~\ref{tab:aggregate}, \texttt{hv\_track} has the highest internal aggregate SR, 0.993 versus 0.933 for baseline, a 6.4\% relative gain. Its average reward rises from 0.618 to 0.663, approximately 7.3\%, while mean steps rise from 231.3 to 235.5, approximately 1.8\%. These means describe a reward--step trade-off, not lower trajectory variance. The gain over \texttt{hv\_only} is 1.8 pp. The \texttt{full\_no\_options} result is 0.4\% below baseline; adding components does not consistently improve performance. Comparing \texttt{full\_all} with \texttt{hv\_track} cannot isolate MSGNN because Options also changes.
+
+Figure~\ref{fig:performance} visualizes the aggregate configuration gains. The full configuration without Options performs below baseline, making component interactions visible without attributing them to an unmeasured interference mechanism.
+
+\begin{figure}[tb]
+\centering
+\input{performance}
+\caption{Aggregate relative SR gains from Table~\ref{tab:aggregate}, including the negative full configuration without Options. M denotes MSGNN, T tracking, and All the historical Options-enabled configuration. These are configuration-level means, not a learning curve or task-level significance test.}
+\label{fig:performance}
+\end{figure}
+
+Table~\ref{tab:cross} reports averages over three representative finite-task formulas per environment. HV variants exceed the internal baseline in all three environments, but \texttt{hv\_only} slightly exceeds \texttt{hv\_track} on FlatWorld. Historical external methods provide methodological context; their differences do not isolate the effect of HiLTL components under a matched protocol.
+
+\begin{table}[tb]
+\centering
+\caption{Cross-environment finite-task SRs. External methods are historical references; the final three rows are internal comparisons.}
+\label{tab:cross}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & ZoneEnv & LetterEnv & FlatWorld & Avg SR \\ \midrule
+LTL2Action & 0.717 & 0.622 & 0.890 & 0.743 \\
+GCRL-LTL & 0.873 & 0.940 & 0.818 & 0.877 \\ \midrule
+baseline & 0.933 & 0.941 & 0.956 & 0.943 \\
+hv\_only & 0.975 & 0.971 & \textbf{0.978} & 0.975 \\
+hv\_track & \textbf{0.993} & \textbf{0.984} & 0.976 & \textbf{0.984} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Recurrent and Persistence Objectives}
+\label{sec:behavior}
+Figure~\ref{fig:trajectories} presents trajectory excerpts for recurrent and persistence objectives. The objective $GF\,\mathrm{blue}\land GF\,\mathrm{yellow}$ requires repeated visits to both regions; $FG\,\mathrm{green}$ requires eventual permanent residence in green. The displayed excerpts illustrate these behaviors within finite windows and complement the finite-task SR tables; they do not establish infinite-trace satisfaction.
+
+\begin{figure*}[tb]
+\centering
+\includegraphics[width=\linewidth]{zoneenv_gFblue_yellow.png.png}
+\par\smallskip
+\includegraphics[width=\linewidth]{zoneenv_FGgreen.png.png}
+\caption{ZoneEnv trajectory excerpts. Top: repeated visits for $GF\,\mathrm{blue}\land GF\,\mathrm{yellow}$. Bottom: residence during the displayed window for $FG\,\mathrm{green}$. All eight panels retain the original trajectories; no infinite-horizon probability is inferred.}
+\label{fig:trajectories}
+\end{figure*}
+
+\subsection{Task Metrics and Component Removal}
+\label{sec:ablation}
+Table~\ref{tab:steps} retains task-level step counts and reported rewards for the HV-related configurations. On $\varphi_3$, \texttt{hv\_track} increases mean steps from 201.9 to 207.4, a difference of 5.5 steps. These averages do not identify the cause of individual successes.
+
+\begin{table}[tb]
+\centering
+\caption{Task-level steps and $\varphi_3$ reward; aggregate metrics remain in Table~\ref{tab:aggregate}.}
+\label{tab:steps}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Configuration & $\varphi_1$ Steps & $\varphi_2$ Steps & $\varphi_3$ Steps & $\varphi_3$ Reward \\ \midrule
+baseline & 197.5 & 294.5 & 201.9 & 0.635 \\
+hv\_only & 209.4 & 300.2 & 200.9 & 0.652 \\
+hv\_track & 196.8 & 302.3 & 207.4 & 0.654 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\caption{Component removal from \texttt{hv\_track} on $\varphi_3$, separately from aggregate configuration comparisons.}
+\label{tab:ablation}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Removed component & SR & $\Delta$ SR (pp) & Reward \\ \midrule
+Complete (hv\_track) & 0.980 & --- & 0.654 \\
+HV network & 0.962 & -1.8 & 0.635 \\
+Automaton tracking & 0.970 & -1.0 & 0.644 \\
+Dynamic fusion & 0.975 & -0.5 & 0.650 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+The component-removal comparison in Table~\ref{tab:ablation} uses $\varphi_3$ under the stated PPO budget and learning rate. Removing HV, tracking, and dynamic fusion reduces SR by 1.8, 1.0, and 0.5 pp, respectively. The largest reduction follows HV removal. These single-task effects are distinct from aggregate configuration gains and do not establish a unique causal mechanism.
+
+\subsection{Discussion and Limits}
+\label{sec:limits}
+The comparisons support progress-conditioned value learning on the tested tasks: HV variants exceed the internal baseline across all three environments, and removing HV produces the largest SR reduction in the single-task component study. Tracking adds context about visited logical states, while the fixed gate changes the relative influence of TD- and MC-supervised estimates. These observations motivate the architecture without identifying a unique causal explanation. The FlatWorld ordering and the negative full configuration also show that additional modules need not improve every setting.
+
+Three finite-task templates do not establish general scalability or isolate the effect of automaton size. Matched-budget computational-cost measurements and controlled semantic-feature interventions remain necessary. The finite trajectory windows extend the behavioral illustration to recurrent and persistence objectives, while the satisfaction and safety guarantees remain outside the empirical evidence supplied here.
+
+% Long version: 525--530 and 673--692; future-work appendix condensed here.
+\section{Conclusion}
+HiLTL combines semantic automaton representations, TD- and MC-supervised discounted-return pathways, and fixed progress-dependent fusion. The reported aggregate ZoneEnv gain of \texttt{hv\_track} is 6.4\% relative to the internal baseline. Cross-environment means and single-task component removal provide complementary descriptive evidence. Multi-layer pooling has configuration-dependent value. Larger automata, controlled component interactions, and matched-budget cost evaluations remain future work; the results do not provide formal satisfaction or safety guarantees.
+
+% Keep the reference heading with several entries, without flushing floats.
+\Needspace{7\baselineskip}
+\bibliographystyle{IEEEtran}
+\bibliography{ref}
+\end{document}

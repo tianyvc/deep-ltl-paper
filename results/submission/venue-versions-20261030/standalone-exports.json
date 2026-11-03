@@ -1,0 +1,16 @@
+[
+  {
+    "venue": "ISJ",
+    "standalone_build": "passed",
+    "pages": 6,
+    "extracted_text_matches_delivered_pdf": true,
+    "source_archive_sha256": "06d70a277303f7279750978beb0d37e51ba33fdb5020fb8635566268ae8a07c5"
+  },
+  {
+    "venue": "PAKDD",
+    "standalone_build": "passed",
+    "pages": 12,
+    "extracted_text_matches_delivered_pdf": true,
+    "source_archive_sha256": "46a02ad8560a349112e11b30d9478756f2e1f3d28315607a117896a1ecc2acc4"
+  }
+]

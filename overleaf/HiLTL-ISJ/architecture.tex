@@ -1,0 +1,25 @@
+% Compact layout of long-paper architecture; no additional model components.
+\begin{tikzpicture}[x=\linewidth,y=1cm,>=stealth,
+  every node/.style={font=\footnotesize,align=center},
+  box/.style={draw,rounded corners=2pt,inner sep=4pt}]
+\node[box,text width=.26\linewidth,fill=blue!5] (input) at (.15,0)
+ {\textbf{Interaction context}\\State $s_t$; task $q_t$};
+\node[box,text width=.29\linewidth,fill=green!8] (enc) at (.50,0)
+ {\textbf{Representations}\\SE-GNN; sequences\\Optional history};
+\node[box,text width=.25\linewidth,fill=blue!5] (actor) at (.85,0)
+ {\textbf{Actor output}\\$\pi(a_t\mid\text{context})$\\PPO policy update};
+\node[box,text width=.26\linewidth,fill=cyan!7] (short) at (.15,-1.55)
+ {\textbf{Short value head}\\State, graph, node\\One-step TD};
+\node[box,text width=.29\linewidth,fill=violet!7] (long) at (.50,-1.55)
+ {\textbf{Long value head}\\State, $p$, node, history\\Completed-episode MC};
+\node[box,text width=.25\linewidth,fill=orange!8] (fusion) at (.85,-1.55)
+ {\textbf{Fused PPO critic}\\$(1-\beta)\vs+\beta\vl$\\$\beta=\sigma(3(p-0.5))$};
+\draw[->] (input) -- (enc);
+\draw[->] (enc) -- (actor);
+\draw[->] (enc.south west) -- (short.north);
+\draw[->] (enc.south) -- (long.north);
+\draw[->] (input.south) -- (short.north);
+\draw[->] (long.east) -- (fusion.west);
+\draw[->] (short.south) -- ++(0,-.35) -| (fusion.south);
+\draw[->,dashed] (fusion.north) -- node[right,font=\scriptsize]{advantages} (actor.south);
+\end{tikzpicture}

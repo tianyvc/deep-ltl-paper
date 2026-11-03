@@ -1,0 +1,217 @@
+[
+  {
+    "venue": "ISJ",
+    "pdf_sha256": "a8a3eecb2f1f090623661eff560b5543985193b283dac7d447ee546de393f18c",
+    "pages": [
+      {
+        "page": 1,
+        "words": 714,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [],
+        "smallest_text_pt": 6.97
+      },
+      {
+        "page": 2,
+        "words": 718,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [
+          "Fig. 1."
+        ],
+        "smallest_text_pt": 4.98
+      },
+      {
+        "page": 3,
+        "words": 666,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [
+          "Fig. 2."
+        ],
+        "smallest_text_pt": 5.98
+      },
+      {
+        "page": 4,
+        "words": 713,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [
+          "TABLE I",
+          "Fig. 3.",
+          "TABLE II"
+        ],
+        "smallest_text_pt": 6.38
+      },
+      {
+        "page": 5,
+        "words": 402,
+        "raster_images": 2,
+        "raster_placement_dpi": [
+          {
+            "pixels": [
+              1857,
+              462
+            ],
+            "x_dpi": 260.1,
+            "y_dpi": 260.1
+          },
+          {
+            "pixels": [
+              1856,
+              460
+            ],
+            "x_dpi": 259.9,
+            "y_dpi": 259.9
+          }
+        ],
+        "caption_markers": [
+          "Fig. 4.",
+          "TABLE III",
+          "TABLE IV"
+        ],
+        "smallest_text_pt": 5.98
+      },
+      {
+        "page": 6,
+        "words": 1087,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [],
+        "smallest_text_pt": 6.97
+      }
+    ]
+  },
+  {
+    "venue": "PAKDD",
+    "pdf_sha256": "415af60b0da8e5115ddc00e702e4163f1dfb627f73cdfef2a3407a6540c8eb1a",
+    "pages": [
+      {
+        "page": 1,
+        "words": 315,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [],
+        "smallest_text_pt": 8.97
+      },
+      {
+        "page": 2,
+        "words": 393,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [],
+        "smallest_text_pt": 8.97
+      },
+      {
+        "page": 3,
+        "words": 313,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [
+          "Fig. 1."
+        ],
+        "smallest_text_pt": 5.98
+      },
+      {
+        "page": 4,
+        "words": 337,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [],
+        "smallest_text_pt": 6.97
+      },
+      {
+        "page": 5,
+        "words": 324,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [
+          "Fig. 2."
+        ],
+        "smallest_text_pt": 4.98
+      },
+      {
+        "page": 6,
+        "words": 368,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [],
+        "smallest_text_pt": 6.97
+      },
+      {
+        "page": 7,
+        "words": 382,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [],
+        "smallest_text_pt": 6.97
+      },
+      {
+        "page": 8,
+        "words": 255,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [
+          "Table 1.",
+          "Fig. 3."
+        ],
+        "smallest_text_pt": 6.97
+      },
+      {
+        "page": 9,
+        "words": 154,
+        "raster_images": 2,
+        "raster_placement_dpi": [
+          {
+            "pixels": [
+              1857,
+              462
+            ],
+            "x_dpi": 386.6,
+            "y_dpi": 386.6
+          },
+          {
+            "pixels": [
+              1856,
+              460
+            ],
+            "x_dpi": 386.4,
+            "y_dpi": 386.4
+          }
+        ],
+        "caption_markers": [
+          "Table 2.",
+          "Fig. 4."
+        ],
+        "smallest_text_pt": 6.97
+      },
+      {
+        "page": 10,
+        "words": 257,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [
+          "Table 3.",
+          "Table 4."
+        ],
+        "smallest_text_pt": 5.98
+      },
+      {
+        "page": 11,
+        "words": 439,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [],
+        "smallest_text_pt": 8.97
+      },
+      {
+        "page": 12,
+        "words": 442,
+        "raster_images": 0,
+        "raster_placement_dpi": [],
+        "caption_markers": [],
+        "smallest_text_pt": 8.97
+      }
+    ]
+  }
+]

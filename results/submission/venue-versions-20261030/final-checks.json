@@ -1,0 +1,40 @@
+{
+  "date": "2026-10-30",
+  "environment": "wty_LTL",
+  "long_package_files_identical": 13,
+  "long_tex_sha256": "0820cc85ae27b176a101b0c9f03b4fd9b41d747993ad59d1034043d497694e26",
+  "markdown_files_checked": 6,
+  "broken_links": [],
+  "source_syntax": "passed",
+  "authored_whitespace_check": "passed",
+  "tracked_diff_check": "passed",
+  "training_source_unchanged": true,
+  "original_paper_unchanged": true,
+  "scope": "Manuscript consistency and build verification, not experimental replication.",
+  "versions": [
+    {
+      "venue": "ISJ",
+      "pages": 6,
+      "figures": 4,
+      "tables": 4,
+      "algorithms": 1,
+      "citations": 34,
+      "source_sha256": "61096072e89cfb99782a7aff632dd56b13b305bb9de25e171cf2d2ab953e2cc9",
+      "pdf_sha256": "a8a3eecb2f1f090623661eff560b5543985193b283dac7d447ee546de393f18c",
+      "standalone_export": "passed",
+      "preview_directory": "experiments/venue-versions-20261030/previews"
+    },
+    {
+      "venue": "PAKDD",
+      "pages": 12,
+      "figures": 4,
+      "tables": 4,
+      "algorithms": 1,
+      "citations": 34,
+      "source_sha256": "02fa43c2bab5fd3fbd54d8788b0ccbf33dc6e10fa5001cfd143e3947d4bc5a1f",
+      "pdf_sha256": "415af60b0da8e5115ddc00e702e4163f1dfb627f73cdfef2a3407a6540c8eb1a",
+      "standalone_export": "passed",
+      "preview_directory": "experiments/venue-versions-20261030/previews"
+    }
+  ]
+}

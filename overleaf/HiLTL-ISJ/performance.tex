@@ -1,0 +1,15 @@
+% Exact displayed aggregate gains in long-paper Table overall_performance.
+% Native vector redraw of original Figure 5 left; negative result also retained.
+\begin{tikzpicture}[x=.105\linewidth,y=.29cm,
+ every node/.style={font=\footnotesize}]
+\draw[->] (-1,-.6) -- (-1,7.6) node[above right]{Relative SR gain (\%)};
+\foreach \y in {0,2,4,6} {
+ \draw[gray!25] (-1,\y) -- (7,\y);
+ \node[left] at (-1,\y) {\y};
+}
+\foreach \x/\y/\c/\lab in {0/0/gray/baseline,1/4.5/teal/HV,2/2.3/orange/M,3/6.4/violet/HV+T,4/3.1/red/M+T,5/-0.4/gray/HV+M+T,6/3.2/green/All} {
+ \filldraw[fill=\c!45,draw=black] (\x-.32,0) rectangle (\x+.32,\y);
+ \node[above,font=\scriptsize] at (\x,{max(0,\y)+.12}) {\y};
+ \node[rotate=35,anchor=north east,font=\scriptsize] at (\x,-.8) {\lab};
+}
+\end{tikzpicture}

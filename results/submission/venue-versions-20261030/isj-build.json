@@ -1,0 +1,364 @@
+{
+  "venue": "ISJ",
+  "environment": "wty_LTL",
+  "source_sha256": "61096072e89cfb99782a7aff632dd56b13b305bb9de25e171cf2d2ab953e2cc9",
+  "bib_sha256": "abea4319ca9d428c40d8f627c8d9d8f7fd434cda669c1605bcc49370036c977a",
+  "runs": [
+    {
+      "command": [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "bibtex",
+        "manuscript"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ],
+      "returncode": 0
+    }
+  ],
+  "pages": 6,
+  "page_limit": 8,
+  "page_sizes_pt": [
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ]
+  ],
+  "abstract_words": 175,
+  "citation_count": 34,
+  "missing_citations": [],
+  "unused_bib": [],
+  "undefined_refs": [],
+  "duplicate_labels": [],
+  "overfull": [],
+  "warnings": [],
+  "pdftex_warnings": [],
+  "content_consistency": {
+    "numeric_rows_verified": [
+      {
+        "long_table": "tab:overall_performance",
+        "adapted_table": "tab:aggregate",
+        "row": "LTL2Action",
+        "values": [
+          "0.717",
+          "232.2",
+          "0.589"
+        ]
+      },
+      {
+        "long_table": "tab:overall_performance",
+        "adapted_table": "tab:aggregate",
+        "row": "GCRL-LTL",
+        "values": [
+          "0.873",
+          "233.5",
+          "0.595"
+        ]
+      },
+      {
+        "long_table": "tab:overall_performance",
+        "adapted_table": "tab:aggregate",
+        "row": "baseline",
+        "values": [
+          "0.933",
+          "231.3",
+          "0.618"
+        ]
+      },
+      {
+        "long_table": "tab:overall_performance",
+        "adapted_table": "tab:aggregate",
+        "row": "hv_only",
+        "values": [
+          "0.975",
+          "+4.5",
+          "236.8",
+          "0.652"
+        ]
+      },
+      {
+        "long_table": "tab:overall_performance",
+        "adapted_table": "tab:aggregate",
+        "row": "msgnn_only",
+        "values": [
+          "0.954",
+          "+2.3",
+          "240.3",
+          "0.636"
+        ]
+      },
+      {
+        "long_table": "tab:overall_performance",
+        "adapted_table": "tab:aggregate",
+        "row": "hv_track",
+        "values": [
+          "0.993",
+          "+6.4",
+          "235.5",
+          "0.663"
+        ]
+      },
+      {
+        "long_table": "tab:overall_performance",
+        "adapted_table": "tab:aggregate",
+        "row": "msgnn_track",
+        "values": [
+          "0.962",
+          "+3.1",
+          "241.8",
+          "0.630"
+        ]
+      },
+      {
+        "long_table": "tab:overall_performance",
+        "adapted_table": "tab:aggregate",
+        "row": "full_no_options",
+        "values": [
+          "0.929",
+          "-0.4",
+          "245.2",
+          "0.602"
+        ]
+      },
+      {
+        "long_table": "tab:overall_performance",
+        "adapted_table": "tab:aggregate",
+        "row": "full_all",
+        "values": [
+          "0.963",
+          "+3.2",
+          "243.1",
+          "0.648"
+        ]
+      },
+      {
+        "long_table": "tab:cross_env",
+        "adapted_table": "tab:cross",
+        "row": "LTL2Action",
+        "values": [
+          "0.717",
+          "0.622",
+          "0.890",
+          "0.743"
+        ]
+      },
+      {
+        "long_table": "tab:cross_env",
+        "adapted_table": "tab:cross",
+        "row": "GCRL-LTL",
+        "values": [
+          "0.873",
+          "0.940",
+          "0.818",
+          "0.877"
+        ]
+      },
+      {
+        "long_table": "tab:cross_env",
+        "adapted_table": "tab:cross",
+        "row": "baseline",
+        "values": [
+          "0.933",
+          "0.941",
+          "0.956",
+          "0.943"
+        ]
+      },
+      {
+        "long_table": "tab:cross_env",
+        "adapted_table": "tab:cross",
+        "row": "hv_only",
+        "values": [
+          "0.975",
+          "0.971",
+          "0.978",
+          "0.975"
+        ]
+      },
+      {
+        "long_table": "tab:cross_env",
+        "adapted_table": "tab:cross",
+        "row": "hv_track",
+        "values": [
+          "0.993",
+          "0.984",
+          "0.976",
+          "0.984"
+        ]
+      },
+      {
+        "long_table": "tab:hv-steps-rewards",
+        "adapted_table": "tab:steps",
+        "row": "baseline",
+        "values": [
+          "197.5",
+          "294.5",
+          "201.9",
+          "0.635"
+        ]
+      },
+      {
+        "long_table": "tab:hv-steps-rewards",
+        "adapted_table": "tab:steps",
+        "row": "hv_only",
+        "values": [
+          "209.4",
+          "300.2",
+          "200.9",
+          "0.652"
+        ]
+      },
+      {
+        "long_table": "tab:hv-steps-rewards",
+        "adapted_table": "tab:steps",
+        "row": "hv_track",
+        "values": [
+          "196.8",
+          "302.3",
+          "207.4",
+          "0.654"
+        ]
+      },
+      {
+        "long_table": "tab:ablation",
+        "adapted_table": "tab:ablation",
+        "row": "Complete (hv_track)",
+        "values": [
+          "0.980",
+          "0.654"
+        ]
+      },
+      {
+        "long_table": "tab:ablation",
+        "adapted_table": "tab:ablation",
+        "row": "- HV network",
+        "values": [
+          "0.962",
+          "-1.8",
+          "0.635"
+        ]
+      },
+      {
+        "long_table": "tab:ablation",
+        "adapted_table": "tab:ablation",
+        "row": "- Automaton Tracking",
+        "values": [
+          "0.970",
+          "-1.0",
+          "0.644"
+        ]
+      },
+      {
+        "long_table": "tab:ablation",
+        "adapted_table": "tab:ablation",
+        "row": "- Dynamic fusion ($\\beta(q)$)",
+        "values": [
+          "0.975",
+          "-0.5",
+          "0.650"
+        ]
+      }
+    ],
+    "configuration_rows_verified": 7,
+    "bibliography_entries_verified": 34,
+    "omitted_optional_bibliography_urls": [],
+    "unchanged_images": [
+      "zoneenv_gFblue_yellow.png.png",
+      "zoneenv_FGgreen.png.png"
+    ],
+    "aggregate_plot_values_verified": [
+      [
+        0,
+        0.0
+      ],
+      [
+        1,
+        4.5
+      ],
+      [
+        2,
+        2.3
+      ],
+      [
+        3,
+        6.4
+      ],
+      [
+        4,
+        3.1
+      ],
+      [
+        5,
+        -0.4
+      ],
+      [
+        6,
+        3.2
+      ]
+    ]
+  },
+  "pdf_metadata": {
+    "format": "PDF 1.7",
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "LaTeX with hyperref",
+    "producer": "pdfTeX-1.40.22",
+    "creationDate": "D:20261029231626-04'00'",
+    "modDate": "D:20261029231626-04'00'",
+    "trapped": "",
+    "encryption": null
+  },
+  "all_fonts_embedded": true,
+  "type3_fonts": [],
+  "template_files": {},
+  "source_archive": {
+    "path": "experiments/venue-versions-20261030/exports/HiLTL-ISJ-source.zip",
+    "sha256": "06d70a277303f7279750978beb0d37e51ba33fdb5020fb8635566268ae8a07c5"
+  },
+  "pdf_sha256": "a8a3eecb2f1f090623661eff560b5543985193b283dac7d447ee546de393f18c"
+}

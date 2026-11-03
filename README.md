@@ -13,6 +13,7 @@ HiLTL 在 [DeepLTL](https://github.com/mathiasj33/deep-ltl) 的序列课程与 P
 |`scripts/`|评估、轻量对照、搜索诊断和上游兼容检查|
 |`tests/`|回归、模型合同、自动机映射及微型训练|
 |`overleaf/HiLTL-final/`|作者确认的 LaTeX、图片、文献与 PDF|
+|`overleaf/HiLTL-ISJ/`、`overleaf/HiLTL-PAKDD/`|基于长稿的IEEE和LNCS投稿适配稿，含独立源码与PDF|
 |`results/reference/`|保留来源与哈希的历史 CSV|
 |`results/validation/`、`results/submission/`|验证、先导实验、终稿编译和投稿要求来源|
 |`paper/`、`rabinizer4/`|DeepLTL 参考论文与 Java 转换工具|
@@ -84,11 +85,19 @@ pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
 pdflatex -interaction=nonstopmode -halt-on-error manuscript.tex
 ```
 
+两份投稿适配稿及Overleaf源文件包可通过以下命令构建，修改说明见[论文版本对照](docs/PAPER_VERSIONS.md)：
+
+```bash
+python scripts/build_paper_versions.py
+python scripts/build_paper_versions.py --check-exports
+```
+
 ## 文档
 
 - [方法、配置与实现差异](docs/METHOD_AND_IMPLEMENTATION.md)
 - [验证与先导实验](docs/VALIDATION.md)
 - [终稿评估、投稿要求与目标建议](docs/SUBMISSION_GUIDE.md)
+- [IEEE/PAKDD两版源码、页数与修改对照](docs/PAPER_VERSIONS.md)
 - [目录维护、归档恢复与发布方式](docs/WORKSPACE.md)
 
 项目许可见 [LICENSE](LICENSE)，第三方组件沿用各自许可证。训练输出、缓存和历史档案不进入活动仓库。

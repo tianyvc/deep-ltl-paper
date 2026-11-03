@@ -1,5 +1,7 @@
 # HiLTL 终稿评估与投稿指南
 
+2026-10-30补充：已基于下述长稿另建IEEE/PAKDD格式适配稿，实际页数、源码和删改对照见 [PAPER_VERSIONS.md](PAPER_VERSIONS.md)。本指南中的13页指保留不变的长稿，不是适配稿页数。
+
 核查日期：2026-10-29；对象：`overleaf/HiLTL-final/LTL/manuscript.tex`、`ref.bib`、图片和随附 `TLT.pdf`。下文行号均指该原始tex；本次只评估、整理文档，没有修改作者确认的终稿。官方页面快照及失败访问记录见 [sources.json](../results/submission/sources.json)，提交前请重新核对官网与投稿系统。主题适配判断和修改建议属于本仓库评估，不是主办方的录用承诺。
 
 ## 1. 是否基本达到可尝试投稿水平
