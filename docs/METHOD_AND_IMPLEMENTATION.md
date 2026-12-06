@@ -4,7 +4,7 @@
 
 ## 1. 主线
 
-唯一维护训练入口为 `src/train/train_tlt.py`，协议 `tlt-upstream-curriculum-v1`。保留 DeepLTL 环境编码器、DeepSets/GRU、reach–avoid 序列课程和 PPO/GAE，加入自动机图、双头及历史。
+维护训练入口为 `src/train/train_tlt.py`，协议 `tlt-upstream-curriculum-v2`。保留 DeepLTL 环境编码器、DeepSets/GRU、reach–avoid 序列课程和 PPO/GAE，加入自动机图、双头及历史。
 
 上游参照提交 `3157200b5910cd7f5c493ffba8913994f2207eaf`，来源 <https://github.com/mathiasj33/deep-ltl>；离线参照位于 `tests/fixtures/deepltl/`。兼容检查覆盖 Zone/FlatWorld 构建器参数键、同seed初始化和输出，不等于整个依赖树逐字节复现。
 
@@ -14,13 +14,13 @@
 |图表示|`src/model/tlt_sequence.py`；三层GATv2，64维、4 heads、残差与归一化|
 |多尺度|各层attention pooling；开启MSGNN拼接三层，否则使用末层|
 |短头|原critic加残差，环境及逻辑上下文，两层256隐藏单元|
-|长头|proximity、当前逻辑节点、可选history，两层128隐藏单元；当前不输入物理状态|
+|长头|环境编码、proximity、当前逻辑节点、可选 history，两层 128 隐藏单元|
 |融合|固定 `beta=sigmoid(3*(proximity-0.5))`，`total=(1-beta)*short+beta*long`|
 |历史|`src/envs/tlt_context.py`及LSTM；真实交互推进，前向/小批重放不推进|
-|训练|`src/torch_ac/algos/tlt_ppo.py`；融合critic用于PPO，额外一步TD与完整回合MC loss，权重1和0.3|
+|训练|`src/torch_ac/algos/tlt_ppo.py` 使用融合 critic 和一步 TD、完整回合 MC，辅助损失权重为 1 和 0.3。训练入口对 actor advantage 应用 `[-1,1]` 裁剪，critic 仍使用原始 GAE 构造回归目标。|
 |评估|`scripts/evaluate_tlt.py`；测试公式真实LDBA、继承的序列搜索、冻结模型|
 
-图残差零初始化接入actor，原模型迁移后初始actor保持兼容；融合critic仍会因长头加入而改变。未结束回合跨rollout保存，不能伪造零MC标签；完整MC轨迹可能跨策略更新，并非全由同一冻结策略采集。
+图残差零初始化接入 actor。v1 checkpoint 按原模型结构和 guard 编码评估，也可用 `--warm-start` 迁入 v2。迁移对新增的环境输入权重补零。对超过八个变量的 guard，v2 跳过布尔化简，保留等价表达式，编码序列可能随之改变。续训要求 v2 checkpoint 和对应实现哈希。未结束回合跨 rollout 保存，完整 MC 轨迹可以跨策略更新。
 
 课程统计已修复跨阶段污染：并行旧阶段回合结束时，仅当前阶段任务进入当前统计。原任务、阈值和有效证据聚合规则保留，回归测试为 `tests/test_curriculum_transition.py`。
 
@@ -57,10 +57,10 @@ Zone默认16环境、每环境4096 rollout、batch2048、10 epoch、lr0.0003；�
 
 |终稿行号（LTL/manuscript.tex）|论文描述|代码/证据与后续处理|
 |---|---|---|
-|298、614、616|长头含环境s|当前主要为q/逻辑历史；以论文为目标规范，完整复现版本需实现并重验，不能称当前已覆盖|
-|298、649|actor advantage clip `[-1,1]`|当前无该额外裁剪；后续需显式实现/开关，不与PPO ratio clipping混淆|
-|315、320、325、330|历史5/12/18状态，当前4/8/5|当前真实转换为4/8/5；论文已区分artifact，需历史HOA/配置验证旧计数|
-|276、279|七配置，Options仅历史参考|当前六配置；先规范Options再复现，或保留清楚边界|
+|298、614、616|长头含环境 s|v2 已实现，环境输入梯度和 v1 迁移输出通过合同测试|
+|298、649|actor advantage clip `[-1,1]`|v2 训练入口已启用，baseline 与增强配置共用 actor loss|
+|315、320、325、330|历史 5/12/18 状态，当前 4/8/5|Rabinizer 原始 HOA 为 4/8/4，合法赋值修剪后计数相同，补拒绝汇点后为 4/8/5。Git 历史未找到历史 HOA|
+|276、279|七配置，Options 为历史参考|提交 `3a96a70` 的 Options 练习使用产品 LDBA、边目标及 SMDP 决策，具体设计由当时重建代码选定。复现矩阵覆盖论文明确支持的六个配置|
 |298、332|1M步、5seed、500episodes|当前短测/32k先导非该实验；需成熟checkpoint、逐seed明细和聚合脚本连接主张与产物|
 
-本次整理不通过修改论文数字、改变模型或启动长训练消除差异。投稿取向建议集中在[投稿指南](SUBMISSION_GUIDE.md)。
+阶段 3 的训练预算和逐回合评估见验证记录。

@@ -8,7 +8,7 @@ from envs import make_env
 from envs.tlt_context import TLTContext,preprocess_tlt
 from ltl.samplers import FixedSampler
 from model.agent import Agent
-from model.tlt_sequence import TLTSequenceModel,PROTOCOL
+from model.tlt_sequence import TLTSequenceModel,PROTOCOL,LEGACY_PROTOCOL
 from preprocessing import reset_vocab,VOCAB
 from sequence.search.exhaustive_search import ExhaustiveSearch
 
@@ -39,7 +39,8 @@ def main():
     args.output.mkdir(parents=True,exist_ok=False);torch.set_num_threads(2)
     digest=hashlib.sha256(args.checkpoint.read_bytes()).hexdigest()
     status=torch.load(args.checkpoint,map_location='cpu',weights_only=False)
-    if status.get('protocol')!=PROTOCOL:raise ValueError('This evaluator requires the original-curriculum TLT protocol')
+    if status.get('protocol') not in (PROTOCOL, LEGACY_PROTOCOL):
+        raise ValueError('This evaluator requires an original-curriculum TLT checkpoint')
     config=status['config'];rows=[];started=time.monotonic();stop=False
     if args.formulas is None:
         groups=json.loads(args.task_set.read_text())['environments'][config['env']]
@@ -49,7 +50,7 @@ def main():
         env=make_env(config['env'],FixedSampler.partial(formula))
         try:
             reset_vocab();VOCAB.update(pickle.loads((args.checkpoint.parent/'vocab.pkl').read_bytes()))
-            model=TLTSequenceModel(env,model_configs[config['env']],status['configuration']).to(args.device)
+            model=TLTSequenceModel(env,model_configs[config['env']],status['configuration'],protocol=status['protocol']).to(args.device)
             model.load_state_dict(status['model_state'],strict=True);model.eval()
             agent=ContextAgent(model,StrictSearch(model,env.get_propositions(),num_loops=2),env.get_propositions())
             for episode in range(args.episodes):
@@ -69,7 +70,7 @@ def main():
         if stop:break
     assert hashlib.sha256(args.checkpoint.read_bytes()).hexdigest()==digest
     completed=[r for r in rows if r['completed']]
-    result=dict(evaluator_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),formula_list=args.formulas,reset_seed=args.seed,episodes_per_formula=args.episodes,protocol=PROTOCOL,configuration=status['configuration'],checkpoint_sha256=digest,training_steps=status['num_steps'],episodes=rows,completed_episodes=len(completed),requested_episodes=len(args.formulas)*args.episodes,success_rate=float(np.mean([r['success'] for r in completed])) if completed else None,elapsed_seconds=time.monotonic()-started,budget_stopped=stop,mode='deterministic' if config['env']=='PointLtl2-v0' else 'sample',note='Small diagnostic only; truncated episodes excluded. Recurrent acceptance visits are a finite-horizon proxy, not infinite LTL satisfaction.')
+    result=dict(evaluator_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),formula_list=args.formulas,reset_seed=args.seed,episodes_per_formula=args.episodes,protocol=status['protocol'],configuration=status['configuration'],checkpoint_sha256=digest,training_steps=status['num_steps'],episodes=rows,completed_episodes=len(completed),requested_episodes=len(args.formulas)*args.episodes,success_rate=float(np.mean([r['success'] for r in completed])) if completed else None,elapsed_seconds=time.monotonic()-started,budget_stopped=stop,mode='deterministic' if config['env']=='PointLtl2-v0' else 'sample',note='Recurrent acceptance visits are finite-window measurements. Interrupted episodes are excluded.')
     (args.output/'summary.json').write_text(json.dumps(result,indent=2));print(json.dumps(result),flush=True)
 
 if __name__=='__main__':main()

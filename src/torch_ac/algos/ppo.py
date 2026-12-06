@@ -19,6 +19,7 @@ class PPO(BaseAlgo):
                          config.entropy_coef, config.value_loss_coef, config.max_grad_norm, preprocess_obss, parallel=parallel)
 
         self.clip_eps = config.clip_eps
+        self.actor_advantage_clip = config.actor_advantage_clip
         self.epochs = config.epochs
         self.batch_size = config.batch_size
         self.act_shape = envs[0].action_space.shape
@@ -27,6 +28,13 @@ class PPO(BaseAlgo):
 
         self.optimizer = torch.optim.Adam(self.model.parameters(), config.lr, eps=config.optim_eps)
         self.batch_num = 0
+
+    def actor_loss(self, log_prob, old_log_prob, advantage):
+        if self.actor_advantage_clip is not None:
+            advantage = advantage.clamp(*self.actor_advantage_clip)
+        ratio = (log_prob - old_log_prob).exp()
+        clipped_ratio = ratio.clamp(1 - self.clip_eps, 1 + self.clip_eps)
+        return -torch.minimum(ratio * advantage, clipped_ratio * advantage).mean()
 
     def update_parameters(self, exps):
         # Collect experiences
@@ -68,14 +76,7 @@ class PPO(BaseAlgo):
 
                     entropy = dist.entropy().mean()
 
-                    # ratio = torch.exp(dist.log_prob(sb.action) - sb.log_prob)
-                    delta_log_prob = dist.log_prob(sb.action) - sb.log_prob
-                    # if (len(self.act_shape) == 1):  # Not scalar actions (multivariate)
-                    #    delta_log_prob = torch.sum(delta_log_prob, dim=1)
-                    ratio = torch.exp(delta_log_prob)
-                    surr1 = ratio * sb.advantage
-                    surr2 = torch.clamp(ratio, 1.0 - self.clip_eps, 1.0 + self.clip_eps) * sb.advantage
-                    policy_loss = -torch.min(surr1, surr2).mean()
+                    policy_loss = self.actor_loss(dist.log_prob(sb.action), sb.log_prob, sb.advantage)
 
                     value_clipped = sb.value + torch.clamp(value - sb.value, -self.clip_eps, self.clip_eps)
                     surr1 = (value - sb.returnn).pow(2)

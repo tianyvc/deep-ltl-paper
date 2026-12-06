@@ -1,0 +1,48 @@
+{
+  "passed": [
+    "unaltered_original_features_rewards_done_info",
+    "immutable_context_and_features",
+    "base_policy_identical_at_initialization",
+    "side_effect_free_forward_replay",
+    "strict_checkpoint_roundtrip_and_rejection",
+    "completed_episode_mc_delivered",
+    "one_step_short_td_targets",
+    "all_core_gradient_paths",
+    "actor_updates",
+    "cache_invalidated_after_updates",
+    "wall_penalty_preserved",
+    "inference_cache_matches_full_history",
+    "all_six_configurations_forward",
+    "original_checkpoint_warm_start",
+    "curriculum_state_serializable",
+    "long_head_environment_gradient",
+    "legacy_checkpoint_migration",
+    "actor_only_advantage_clipping",
+    "shared_history_forward_and_gradients"
+  ],
+  "metrics": {
+    "loss": -0.04153137467801571,
+    "policy_loss": -0.021216247230768204,
+    "value_loss": 0.00016030427423174842,
+    "short_loss": 0.0001912183694230407,
+    "long_loss": 0.004577385916491039,
+    "grad_norm": 0.12124739121645689,
+    "entropy": 2.195971429347992,
+    "gradient_groups": {
+      "base": 0.11715826542000135,
+      "token": 7.867969664133678e-08,
+      "guard": 1.2718219268542016e-06,
+      "node": 0.014924160812519176,
+      "edge": 1.1619122823715401e-06,
+      "convs": 0.013173459961052623,
+      "transforms": 0.015493966069781475,
+      "norms": 0.0099210448665815,
+      "pools": 1.7450263111545464e-05,
+      "history": 0.013926203431100095,
+      "actor_residual": 0.031173542189645857,
+      "short": 0.13741836061839635,
+      "long": 0.19758739483689028
+    },
+    "mc_examples": 16
+  }
+}

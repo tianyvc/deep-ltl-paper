@@ -1,0 +1,77 @@
+{
+  "rows": [
+    {
+      "env": "PointLtl2-v0",
+      "task": "phi1",
+      "raw": 4,
+      "pruned": 4,
+      "completed": 4,
+      "hoa_sha256": "5cfc2fea384afa355716cecf6cbe6b389038cac0c3e8fddb0bb03a6190cde284"
+    },
+    {
+      "env": "PointLtl2-v0",
+      "task": "phi2",
+      "raw": 8,
+      "pruned": 8,
+      "completed": 8,
+      "hoa_sha256": "70fcff258bbd335759964d13c379d2c98a90880366c69ed746ba757ce35e6a43"
+    },
+    {
+      "env": "PointLtl2-v0",
+      "task": "phi3",
+      "raw": 4,
+      "pruned": 4,
+      "completed": 5,
+      "hoa_sha256": "bacde40c80c6e5b633cedd56fa2a442af67434c515630ad9d9c53b3e186c7001"
+    },
+    {
+      "env": "FlatWorld-v0",
+      "task": "phi1",
+      "raw": 4,
+      "pruned": 4,
+      "completed": 4,
+      "hoa_sha256": "5cfc2fea384afa355716cecf6cbe6b389038cac0c3e8fddb0bb03a6190cde284"
+    },
+    {
+      "env": "FlatWorld-v0",
+      "task": "phi2",
+      "raw": 8,
+      "pruned": 8,
+      "completed": 8,
+      "hoa_sha256": "70fcff258bbd335759964d13c379d2c98a90880366c69ed746ba757ce35e6a43"
+    },
+    {
+      "env": "FlatWorld-v0",
+      "task": "phi3",
+      "raw": 4,
+      "pruned": 4,
+      "completed": 5,
+      "hoa_sha256": "bacde40c80c6e5b633cedd56fa2a442af67434c515630ad9d9c53b3e186c7001"
+    },
+    {
+      "env": "LetterEnv-v0",
+      "task": "phi1",
+      "raw": 4,
+      "pruned": 4,
+      "completed": 4,
+      "hoa_sha256": "caf44edad142aa2328e754526cdbbadd0f342729931bcb7b045620b3bdaaa60c"
+    },
+    {
+      "env": "LetterEnv-v0",
+      "task": "phi2",
+      "raw": 8,
+      "pruned": 8,
+      "completed": 8,
+      "hoa_sha256": "52c565edb7bc300364937a7ef6574d53c509b3da55689ebe81861665fabc3556"
+    },
+    {
+      "env": "LetterEnv-v0",
+      "task": "phi3",
+      "raw": 4,
+      "pruned": 4,
+      "completed": 5,
+      "hoa_sha256": "e9f302d8de61a2c6f46ea6866a0edf2de2da4f347999f48342ec644300adde22"
+    }
+  ],
+  "history_has_hoa": false
+}

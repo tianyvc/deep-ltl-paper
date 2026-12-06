@@ -24,7 +24,7 @@ class TLTPPO(PPO):
             episodes.extend(env.episode_results);env.episode_results=[]
         logs['completed_episodes']=len(episodes)
         logs['actual_success_rate']=float(np.mean([e['success'] for e in episodes])) if episodes else None
-        if self.model.configuration=='baseline':
+        if not self.model.hv:
             for env in self.env.envs:env.drain_completed()
             return exps,logs
         # Evaluate one-step short targets with collection-time parameters,
@@ -58,8 +58,7 @@ class TLTPPO(PPO):
             for indices in self._get_batches_starting_indexes():
                 batch=exps[indices]
                 distribution,parts=self.model.components(batch.obs)
-                ratio=(distribution.log_prob(batch.action.clone())-batch.log_prob).exp()
-                policy=-torch.minimum(ratio*batch.advantage,ratio.clamp(1-self.clip_eps,1+self.clip_eps)*batch.advantage).mean()
+                policy=self.actor_loss(distribution.log_prob(batch.action),batch.log_prob,batch.advantage)
                 clipped=batch.value+(parts['total']-batch.value).clamp(-self.clip_eps,self.clip_eps)
                 value=torch.maximum((parts['total']-batch.returnn).square(),(clipped-batch.returnn).square()).mean()
                 entropy=distribution.entropy().mean()

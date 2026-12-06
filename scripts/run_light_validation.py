@@ -20,43 +20,80 @@ def execute(command,log,timeout,environment):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output',type=pathlib.Path,required=True)
-    p.add_argument('--devices',nargs=2,default=['0','1'])
+    p.add_argument('--devices',nargs='+',default=['0','1'],help='GPU indices or cpu, one worker per entry')
     p.add_argument('--steps',type=int,default=32768)
     p.add_argument('--train-seconds',type=int,default=360)
     p.add_argument('--eval-seconds',type=int,default=240)
-    args=p.parse_args();args.output.mkdir(parents=True,exist_ok=False)
+    p.add_argument('--envs',nargs='+',choices=['PointLtl2-v0','LetterEnv-v0','FlatWorld-v0'],default=['PointLtl2-v0','LetterEnv-v0'])
+    p.add_argument('--configurations',nargs='+',choices=['baseline','hv_only','msgnn_only','hv_track','msgnn_track','full_no_options'],default=['baseline','hv_track'])
+    p.add_argument('--seeds',nargs='+',type=int,default=[1,2,3])
+    p.add_argument('--episodes',type=int,default=10,help='Evaluation episodes per formula and training seed')
+    p.add_argument('--batch-size',type=int,default=64)
+    p.add_argument('--num-procs',type=int,default=4)
+    p.add_argument('--rollout-steps',type=int,default=512)
+    p.add_argument('--epochs',type=int,default=2)
+    p.add_argument('--skip-checks',action='store_true',help='Use when integration checks have already run')
+    args=p.parse_args()
+    if min(args.steps,args.episodes,args.num_procs,args.rollout_steps,args.epochs,args.batch_size,args.train_seconds,args.eval_seconds)<=0:
+        p.error('Training and evaluation budgets must be positive')
+    if args.steps%(args.num_procs*args.rollout_steps):
+        p.error('--steps must be a multiple of --num-procs times --rollout-steps')
+    if any(len(values)!=len(set(values)) for values in (args.envs,args.configurations,args.seeds)):
+        p.error('Repeated experiments would write to the same output directory')
+    args.output.mkdir(parents=True,exist_ok=False)
     env=dict(os.environ,PYTHONNOUSERSITE='1',PYTHONPATH='src:src/envs/zones/safety-gymnasium',MUJOCO_GL='egl',PYTHONHASHSEED='0',OMP_NUM_THREADS='2',MKL_NUM_THREADS='2')
-    plan=dict(created_at=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),pid=os.getpid(),purpose='Fixed-budget pilot. Report every seed; no guarantee or selection of positive gains.',git_commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),source_sha256={str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in pathlib.Path('src').rglob('*.py') if 'safety-gymnasium' not in x.parts},settings=vars(args)|{'output':str(args.output)},environments=['PointLtl2-v0','LetterEnv-v0'],seeds=[1,2,3],configurations=['baseline','hv_track'],training_changes='Only bounded budget/batch/process settings. Original reward, curriculum and episode horizons retained.',evaluation='Three finite paper templates, 10 episodes each, reset seeds10001..10010; same seeds per method. Training seeds are statistical units.',criteria='Primary: matched-step Zone paired SR; learning and transfer diagnostics secondary. Unequal steps/incomplete evaluation cannot support a controlled gain claim.')
+    inputs=sorted([*pathlib.Path('src').rglob('*.py'),pathlib.Path(__file__),pathlib.Path('scripts/evaluate_tlt.py'),pathlib.Path('configurations/paper_tasks.json'),pathlib.Path('rabinizer4/lib/owl.jar'),pathlib.Path('rabinizer4/bin/ltl2ldba')])
+    plan=dict(created_at=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),git_commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),source_sha256={str(path):hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs},settings=vars(args)|{'output':str(args.output)},evaluation_reset_seed=10001)
     dump(args.output/'plan.json',plan)
-    (args.output/'gpu-before.txt').write_text(subprocess.check_output(['nvidia-smi'],text=True))
-    for name,command in [('transition',[sys.executable,'tests/test_curriculum_transition.py']),('contracts',[sys.executable,'tests/test_tlt_curriculum.py']),('mapping',[sys.executable,'tests/test_paper_mapping.py','--output',str(args.output/'mapping.json')]),('upstream',[sys.executable,'scripts/verify_tlt_upstream.py','--output',str(args.output/'upstream.json')])]:
-        execute(command,args.output/(name+'.log'),180,env)
-    def worker(configuration,physical):
-        local=dict(env,CUDA_VISIBLE_DEVICES=physical);rows=[]
-        for environment in plan['environments']:
-            for seed in plan['seeds']:
-                slug=('zone' if environment=='PointLtl2-v0' else 'letter')+'-'+configuration+'-s'+str(seed)
-                run=args.output/slug;row=dict(id=slug,configuration=configuration,environment=environment,seed=seed,physical_gpu=physical,state='running')
-                dump(args.output/(slug+'.state.json'),row)
-                try:
-                    command=[sys.executable,'src/train/train_tlt.py','--env',environment,'--configuration',configuration,'--output',str(run),'--steps',str(args.steps),'--seed',str(seed),'--device','cuda:0','--num-procs','4','--rollout-steps','512','--epochs','2','--batch-size','256','--threads','2','--max-seconds',str(args.train_seconds)]
-                    row['train_command']=command;dump(args.output/(slug+'.state.json'),row)
-                    row['train_seconds']=execute(command,args.output/(slug+'.train.log'),args.train_seconds+180,local)
-                    row['progress']=json.loads((run/'progress.json').read_text())
-                    metrics=[json.loads(x) for x in (run/'metrics.jsonl').read_text().splitlines()]
-                    row['training_updates']=len(metrics);row['training_metrics_first']=metrics[0];row['training_metrics_last']=metrics[-1]
-                    command=[sys.executable,'scripts/evaluate_tlt.py','--checkpoint',str(run/'status.pth'),'--output',str(run/'evaluation'),'--episodes','10','--seed','10001','--device','cuda:0','--max-seconds',str(args.eval_seconds)]
-                    row['eval_command']=command
-                    row['eval_seconds']=execute(command,args.output/(slug+'.eval.log'),args.eval_seconds+120,local)
-                    row['evaluation']=json.loads((run/'evaluation/summary.json').read_text());row['state']='completed'
-                except Exception as exc:row.update(state='failed',error=repr(exc),traceback=traceback.format_exc())
-                dump(args.output/(slug+'.state.json'),row);rows.append(row);print(json.dumps({k:row[k] for k in ['id','state']}),flush=True)
+    if any(device!='cpu' for device in args.devices):
+        (args.output/'gpu-before.txt').write_text(subprocess.check_output(['nvidia-smi'],text=True))
+    if not args.skip_checks:
+        for name,command in [('transition',[sys.executable,'tests/test_curriculum_transition.py']),('contracts',[sys.executable,'tests/test_tlt_curriculum.py']),('mapping',[sys.executable,'tests/test_paper_mapping.py','--output',str(args.output/'mapping.json')]),('upstream',[sys.executable,'scripts/verify_tlt_upstream.py','--output',str(args.output/'upstream.json')])]:
+            execute(command,args.output/(name+'.log'),180,env)
+
+    def worker(jobs,physical):
+        local=dict(env,CUDA_VISIBLE_DEVICES='' if physical=='cpu' else physical)
+        device='cpu' if physical=='cpu' else 'cuda:0'
+        rows=[]
+        for environment,configuration,seed in jobs:
+            slug=f'{environment}-{configuration}-s{seed}'
+            run=args.output/slug
+            state_path=args.output/(slug+'.state.json')
+            row=dict(id=slug,configuration=configuration,environment=environment,seed=seed,worker=physical,state='running')
+            try:
+                train=[sys.executable,'src/train/train_tlt.py','--env',environment,'--configuration',configuration,'--output',str(run),'--steps',str(args.steps),'--seed',str(seed),'--device',device,'--num-procs',str(args.num_procs),'--rollout-steps',str(args.rollout_steps),'--epochs',str(args.epochs),'--batch-size',str(args.batch_size),'--threads','2','--max-seconds',str(args.train_seconds)]
+                row['train_command']=train
+                dump(state_path,row)
+                row['train_seconds']=execute(train,args.output/(slug+'.train.log'),args.train_seconds+180,local)
+                row['progress']=json.loads((run/'progress.json').read_text())
+                config=json.loads((run/'config.json').read_text())
+                if any(plan['source_sha256'].get(path)!=digest for path,digest in config['implementation_sha256'].items()):
+                    raise RuntimeError('Training source changed after the experiment was planned')
+                if row['progress']['steps']!=args.steps:
+                    raise RuntimeError(f"Expected {args.steps} steps, got {row['progress']['steps']}")
+                evaluate=[sys.executable,'scripts/evaluate_tlt.py','--checkpoint',str(run/'status.pth'),'--output',str(run/'evaluation'),'--episodes',str(args.episodes),'--seed',str(plan['evaluation_reset_seed']),'--device',device,'--max-seconds',str(args.eval_seconds)]
+                row['eval_command']=evaluate
+                dump(state_path,row)
+                row['eval_seconds']=execute(evaluate,args.output/(slug+'.eval.log'),args.eval_seconds+120,local)
+                row['evaluation']=json.loads((run/'evaluation/summary.json').read_text())
+                if row['evaluation']['evaluator_sha256']!=plan['source_sha256']['scripts/evaluate_tlt.py']:
+                    raise RuntimeError('Evaluation source changed after the experiment was planned')
+                if row['evaluation']['completed_episodes']!=3*args.episodes:
+                    raise RuntimeError('Evaluation budget incomplete')
+                row['state']='completed'
+            except Exception as exc:
+                row.update(state='failed',error=repr(exc),traceback=traceback.format_exc())
+            dump(state_path,row)
+            rows.append(row)
+            print(json.dumps({key:row[key] for key in ['id','state']}),flush=True)
         return rows
     rows=[]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        futures=[pool.submit(worker,configuration,physical) for configuration,physical in zip(plan['configurations'],args.devices)]
+    jobs=[(environment,configuration,seed) for environment in args.envs for seed in args.seeds for configuration in args.configurations]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(args.devices)) as pool:
+        futures=[pool.submit(worker,jobs[index::len(args.devices)],physical) for index,physical in enumerate(args.devices)]
         for future in concurrent.futures.as_completed(futures):rows.extend(future.result())
     rows.sort(key=lambda r:r['id']);dump(args.output/'runs.json',rows)
     dump(args.output/'status.json',dict(state='completed' if all(r['state']=='completed' for r in rows) else 'failed',runs=len(rows),failures=sum(r['state']=='failed' for r in rows),finished_at=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())))
-    print('ALL_RUNS_FINISHED',flush=True)
+    if any(row['state']!='completed' for row in rows):
+        raise SystemExit(1)
 if __name__=='__main__':main()

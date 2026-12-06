@@ -1,6 +1,33 @@
 # 验证与证据边界
 
-更新：2026-10-29。检查均在SSH服务器conda `wty_LTL`执行，未安装/变更依赖；环境变量见README。
+## 2026-12-06 阶段 2 与阶段 3
+
+阶段 2 的课程、模型合同、任务映射、DeepLTL 兼容和协议检查均在远端 `wty_LTL` 通过。19 项模型合同覆盖环境输入梯度、actor advantage 裁剪、v1 权重迁移和历史重放梯度。Rabinizer 审计保存了原始 HOA 的哈希和各处理阶段的状态数。[合同结果](../results/validation/stage2-20261206/contracts.json) · [自动机审计](../results/validation/stage2-20261206/automaton-audit.json)
+
+阶段 3 采用固定种子和评估公式。下表以成功回合数展示探索性结果。每个训练 seed 是一个实验单位。
+
+|训练预算与范围|baseline|hv_track|
+|---|---:|---:|
+|ZoneEnv，32,768 步，3 seeds|0/90|0/90|
+|ZoneEnv，256 步，3 seeds|0/27|0/27|
+|LetterEnv，256 步，3 seeds|20/27|18/27|
+|FlatWorld，256 步，3 seeds|6/27|1/27|
+
+256 步全配置矩阵完成三环境共 18 组，补充种子完成 12 组。2048 步试验完成 25/30 组，五组 LetterEnv HV 运行触发硬时限。逐组摘要包含实际训练步数、回合数、回报、违例和 checkpoint 哈希。原始命令、日志和逐回合记录位于各组 `experiments/stage3-20261206-*/`。三组完整试验使用补充 v1 兼容处理之前的 v2 源码，试验文件哈希与实现补丁分别保存在各组 `plan.json` 和 `experiments/stage2-20261206/implementation.patch`。[阶段 3 汇总](../results/validation/stage3-20261206/summary.json)
+
+按 README 的环境设定，以下命令可复跑 ZoneEnv 配对试验。请为新运行使用新的输出路径。
+
+```bash
+python scripts/run_light_validation.py --output experiments/zone-paired-retry \
+  --envs PointLtl2-v0 --seeds 1 2 3 --devices cpu cpu cpu cpu cpu cpu \
+  --steps 32768 --episodes 10 --train-seconds 1800 --eval-seconds 600
+```
+
+1,000,000 步、五个种子和每 seed 500 回合的论文规模实验仍待完成。短预算试验没有复现论文的 ZoneEnv 成功率。评估回合在三个公式间的历史分配仍待核实。
+
+## 2026-10-29 历史验证
+
+检查在 SSH 服务器 conda `wty_LTL` 执行，环境变量见 README。
 
 ## 1. 当前检查
 

@@ -1,11 +1,14 @@
 {
   "protocol_version": "hiltl-paper-reproduction-v1",
-  "protocol_sha256": "1f3de16dcba030c5fe5e0b7a82dd5b3ab36f83963d44c2afd296190ec6b4cfa3",
+  "protocol_sha256": "5717857beb24ca24114ca0dbf0f9e785443faba75269f607c8aea6436e78f4dc",
   "paper_source_sha256": "0820cc85ae27b176a101b0c9f03b4fd9b41d747993ad59d1034043d497694e26",
   "task_source_sha256": "e6999e0ccbc09b9d3d4959bc88aeaf47014d664061734f2ce9f3eaac8ff72ff3",
   "implementation_sources": {
-    "src/model/tlt_sequence.py": "cb8a50990eb54bd86de812b81c9fafc977c1ffa1b6403166cdc143373c923692",
-    "src/torch_ac/algos/tlt_ppo.py": "87ab268a95941ea0f46fe50584c4caee2cbc2f2c3657a8029e9d764e0fd2ba74"
+    "src/model/tlt_sequence.py": "c896ac9b674a21ae33c7f087302a52c1c37e4e7a45227b35cf1f1dd9e355ad6a",
+    "src/torch_ac/algos/tlt_ppo.py": "b6be33dd6034b643e478937914a53870088825c3e402cbdc5df5003d4604971d",
+    "src/config/ppo_config.py": "334c43daa8d1b85adac9a31703b4a5f2a78e56a3a4612170c91fc574638f7666",
+    "src/torch_ac/algos/ppo.py": "19dae7208d7f6565be475eada3ebcb0a4d000366df922bec9df5b65117b36616",
+    "src/train/train_tlt.py": "150f16078da1e6a050e1cae939ffd8ec17dd8a81ba0c0e3857c9fea2c5f57bbf"
   },
   "declared_training": {
     "timesteps": 1000000,
@@ -94,8 +97,8 @@
     "semantic_graph_and_fixed_fusion": "integration_checked",
     "td_and_completed_episode_mc": "integration_checked",
     "logical_history_and_multilayer_readout": "integration_checked",
-    "long_value_head_environment_state": "pending_implementation",
-    "actor_advantage_clipping": "pending_implementation",
+    "long_value_head_environment_state": "integration_checked",
+    "actor_advantage_clipping": "integration_checked",
     "historical_automaton_counts": "pending_historical_artifacts",
     "options_full_all": "historical_reference",
     "reported_evaluation_protocol": "pending_historical_artifacts",

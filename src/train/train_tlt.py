@@ -11,7 +11,7 @@ import torch
 from config import model_configs,PPOConfig
 from envs import make_env,get_env_attr
 from envs.tlt_context import CurriculumContext,preprocess_tlt
-from model.tlt_sequence import TLTSequenceModel,CONFIGURATIONS,PROTOCOL
+from model.tlt_sequence import TLTSequenceModel,CONFIGURATIONS,PROTOCOL,LEGACY_PROTOCOL
 from preprocessing import init_vocab,reset_vocab,VOCAB
 from sequence.samplers import curricula,CurriculumSampler
 from torch_ac.algos.tlt_ppo import TLTPPO
@@ -34,9 +34,21 @@ def load_model(env,configuration,warm_start=None):
     model=TLTSequenceModel(env,model_configs[env.spec.id if env.spec is not None else 'PointLtl2-v0'],configuration)
     if warm_start:
         status=torch.load(warm_start,map_location='cpu',weights_only=False)
-        if status.get('protocol')==PROTOCOL:
-            if status['configuration']!=configuration:raise ValueError('Use a baseline original checkpoint for cross-variant initialization')
-            model.load_state_dict(status['model_state'],strict=True)
+        if status.get('protocol') in (PROTOCOL, LEGACY_PROTOCOL):
+            if status['configuration'] == 'baseline' and configuration != 'baseline':
+                model.base.load_state_dict({k.removeprefix('base.'): v for k, v in status['model_state'].items()},strict=True)
+            elif status['configuration'] == configuration:
+                state = status['model_state']
+                if status['protocol'] == LEGACY_PROTOCOL and model.hv:
+                    state = state.copy()
+                    weight = state['long.0.weight']
+                    environment_width = model.short[0].in_features - model.actor_residual.in_features
+                    if weight.shape[1] + environment_width != model.long[0].in_features:
+                        raise ValueError('Invalid legacy long-head input width')
+                    state['long.0.weight'] = torch.nn.functional.pad(weight, (environment_width, 0))
+                model.load_state_dict(state,strict=True)
+            else:
+                raise ValueError('Cross-configuration warm start requires a baseline checkpoint')
         else:
             state=status.get('model_state')
             if state is None:raise ValueError('Expected an original sequence model_state, not a product status.pt')
@@ -102,7 +114,7 @@ def main():
         model=TLTSequenceModel(envs[0],model_configs[args.env],args.configuration);model.load_state_dict(saved['model_state'],strict=True)
     (args.output/'vocab.pkl').write_bytes(pickle.dumps(VOCAB))
     discount=.998 if args.env=='PointLtl2-v0' else .98 if args.env.startswith('FlatWorld') else .94
-    ppo=PPOConfig(epochs=args.epochs,batch_size=args.batch_size,steps_per_process=args.rollout_steps,discount=discount,lr=.0003,entropy_coef=.003 if args.env=='PointLtl2-v0' else .01)
+    ppo=PPOConfig(epochs=args.epochs,batch_size=args.batch_size,steps_per_process=args.rollout_steps,discount=discount,lr=.0003,entropy_coef=.003 if args.env=='PointLtl2-v0' else .01,actor_advantage_clip=(-1.,1.))
     # Match random stream after architecture initialization for paired runs.
     seed_all(args.seed)
     algo=TLTPPO(envs,model,args.device,ppo,preprocess_obss=preprocess_tlt,parallel=False)

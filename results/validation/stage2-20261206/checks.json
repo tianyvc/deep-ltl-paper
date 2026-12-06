@@ -1,0 +1,22 @@
+[
+  {
+    "name": "transition",
+    "returncode": 0
+  },
+  {
+    "name": "contracts",
+    "returncode": 0
+  },
+  {
+    "name": "mapping",
+    "returncode": 0
+  },
+  {
+    "name": "upstream",
+    "returncode": 0
+  },
+  {
+    "name": "protocol",
+    "returncode": 0
+  }
+]

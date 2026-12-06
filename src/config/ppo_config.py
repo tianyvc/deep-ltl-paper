@@ -15,3 +15,4 @@ class PPOConfig:
     max_grad_norm: float = 0.5  # maximum norm of gradient
     optim_eps: float = 1e-8  # Adam optimizer epsilon
     clip_eps: float = 0.2  # clipping epsilon for PPO
+    actor_advantage_clip: tuple[float, float] | None = None

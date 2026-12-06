@@ -3,8 +3,9 @@
 The base actor/DeepSets/GRU/environment encoder retain their original shapes.
 Graph conditioning enters through a zero-initialized residual, so transferring
 an original checkpoint does not replace its trained policy with random actions.
-Long head follows the manuscript's q/history-only MC-return surrogate; it is
-not a calibrated satisfaction probability. No artificial skip edges are added.
+Long head follows the manuscript's environment/logical/history MC-return
+surrogate; it is not a calibrated satisfaction probability. No artificial skip
+edges are added.
 """
 from collections import OrderedDict
 import numpy as np
@@ -18,13 +19,17 @@ from model.automaton_graph import AutomatonGraph
 CONFIGURATIONS={'baseline':(False,False,False),'hv_only':(True,False,False),
                 'msgnn_only':(False,True,False),'hv_track':(True,False,True),
                 'msgnn_track':(False,True,True),'full_no_options':(True,True,True)}
-PROTOCOL='tlt-upstream-curriculum-v1'
+LEGACY_PROTOCOL = 'tlt-upstream-curriculum-v1'
+PROTOCOL = 'tlt-upstream-curriculum-v2'
 
 
 class TLTSequenceModel(nn.Module):
     recurrent=False
-    def __init__(self,env,model_config,configuration='hv_track'):
+    def __init__(self,env,model_config,configuration='hv_track', *, protocol=PROTOCOL):
         super().__init__()
+        if protocol not in (PROTOCOL, LEGACY_PROTOCOL):
+            raise ValueError(f'Unknown TLT protocol: {protocol}')
+        self.long_reads_environment = protocol == PROTOCOL
         self.configuration=configuration
         self.hv,self.multiscale,self.tracking=CONFIGURATIONS[configuration]
         self.base=DeepLTLSequenceModel(env,model_config)
@@ -46,7 +51,10 @@ class TLTSequenceModel(nn.Module):
         base_size=env_size+self.base.ltl_net.embedding_dim
         self.actor_residual=nn.Linear(graph_size,base_size)
         self.short=nn.Sequential(nn.Linear(env_size+graph_size,256),nn.ReLU(),nn.Linear(256,256),nn.ReLU(),nn.Linear(256,1))
-        self.long=nn.Sequential(nn.Linear(1+hidden+(hidden if self.tracking else 0),128),nn.ReLU(),nn.Linear(128,128),nn.ReLU(),nn.Linear(128,1)) if self.hv else None
+        long_input=1+hidden+(hidden if self.tracking else 0)
+        if self.long_reads_environment:
+            long_input+=env_size
+        self.long=nn.Sequential(nn.Linear(long_input,128),nn.ReLU(),nn.Linear(128,128),nn.ReLU(),nn.Linear(128,1)) if self.hv else None
         # Explicit compatibility initialization, not an additional reward/algorithm.
         nn.init.zeros_(self.actor_residual.weight);nn.init.zeros_(self.actor_residual.bias)
         nn.init.zeros_(self.short[-1].weight);nn.init.zeros_(self.short[-1].bias)
@@ -60,7 +68,9 @@ class TLTSequenceModel(nn.Module):
     def graph(self,ldba):
         if tuple(ldba.propositions)!=self.propositions:raise ValueError('Proposition vocabulary changed')
         if ldba not in self._graph_cache:
-            self._graph_cache[ldba]=AutomatonGraph.from_ldba(ldba)
+            self._graph_cache[ldba]=AutomatonGraph.from_ldba(
+                ldba, simplify_large_guards=not self.long_reads_environment
+            )
             if len(self._graph_cache)>256:self._graph_cache.popitem(last=False)
         return self._graph_cache[ldba]
 
@@ -81,6 +91,27 @@ class TLTSequenceModel(nn.Module):
             self._encoded_cache[ldba]=encoded
         return encoded
 
+    def replay_history(self, contexts, encoded):
+        locations = {}
+        histories = []
+        lengths = {}
+        for context in contexts:
+            lengths.setdefault(context.ldba, set()).add(len(context.history))
+        for context in sorted(contexts, key=lambda item: len(item.history), reverse=True):
+            graph, states = context.ldba, context.history
+            if (graph, states) in locations:
+                continue
+            nodes, _, features = encoded[graph]
+            node_indices = {state: index for index, state in enumerate(features.state_ids)}
+            row = len(histories)
+            histories.append(nodes[[node_indices[state] for state in states]])
+            for length in lengths[graph]:
+                if length <= len(states):
+                    locations.setdefault((graph, states[:length]), (row, length - 1))
+        outputs, _ = self.history(pad_sequence(histories, batch_first=True))
+        rows, steps = zip(*(locations[context.ldba, context.history] for context in contexts))
+        return outputs[list(rows), list(steps)]
+
     def representations(self,contexts):
         encoded={graph:self.encode_graph(graph) for graph in dict.fromkeys(c.ldba for c in contexts)}
         current=[];pooled=[];proximities=[];histories=[]
@@ -88,21 +119,22 @@ class TLTSequenceModel(nn.Module):
             nodes,graph_pool,graph=encoded[c.ldba];mapping={s:i for i,s in enumerate(graph.state_ids)}
             current.append(nodes[mapping[c.state]]);pooled.append(graph_pool)
             proximities.append(1-graph.nodes[mapping[c.state],3].item())
-            if self.tracking:histories.append(nodes[[mapping[q] for q in c.history]])
+            if self.tracking and not torch.is_grad_enabled():
+                histories.append((nodes,mapping))
         history=None
         if self.tracking:
             if torch.is_grad_enabled():
-                packed=pack_padded_sequence(pad_sequence(histories,batch_first=True),[len(h) for h in histories],batch_first=True,enforce_sorted=False)
-                _,(last,_)=self.history(packed);history=last[-1]
+                history = self.replay_history(contexts, encoded)
             else:
                 # Cached recurrent states are inference-only and invalidated on every update.
                 outputs=[]
-                for context,sequence in zip(contexts,histories):
+                for context,(nodes,mapping) in zip(contexts,histories):
                     key=(context.ldba,context.history)
                     if key not in self._history_cache:
                         prefix=(context.ldba,context.history[:-1])
                         previous=self._history_cache.get(prefix)
-                        inputs=sequence[-1:].unsqueeze(0) if previous is not None else sequence.unsqueeze(0)
+                        states=context.history[-1:] if previous is not None else context.history
+                        inputs=nodes[[mapping[state] for state in states]].unsqueeze(0)
                         _,state=self.history(inputs,previous)
                         self._history_cache[key]=state
                         if len(self._history_cache)>512:self._history_cache.popitem(last=False)
@@ -124,7 +156,9 @@ class TLTSequenceModel(nn.Module):
         proximity=torch.tensor(proximities,device=embedding.device,dtype=embedding.dtype).unsqueeze(-1)
         beta=torch.sigmoid(3*(proximity[:,0]-.5))
         if self.hv:
-            data=[proximity,current]+([history] if self.tracking else [])
+            data=([environment] if self.long_reads_environment else [])+[proximity,current]
+            if self.tracking:
+                data.append(history)
             long=self.long(torch.cat(data,dim=-1)).squeeze(-1)
             total=(1-beta)*short+beta*long
         else:

@@ -6,10 +6,11 @@ import torch
 from config import model_configs,PPOConfig
 from envs import make_env
 from envs.tlt_context import CurriculumContext,preprocess_tlt,TLTContext,sequence_monitor
-from model.tlt_sequence import TLTSequenceModel
+from model.tlt_sequence import TLTSequenceModel, LEGACY_PROTOCOL
 from preprocessing import init_vocab,reset_vocab
 from sequence.samplers import curricula,CurriculumSampler
 from torch_ac.algos.tlt_ppo import TLTPPO
+from torch_ac.algos.ppo import PPO
 
 
 def main():
@@ -42,6 +43,12 @@ def main():
     with torch.no_grad():
         x,_=baseline(batch);y,_=model(batch)
         assert torch.equal(x.logits,y.logits)
+    original_features = batch.features.clone()
+    batch.features.requires_grad_()
+    model.components(batch)[1]['long'].sum().backward()
+    assert torch.count_nonzero(batch.features.grad) > 0
+    batch.features = original_features
+    model.zero_grad(set_to_none=True)
     # Forward and shuffled minibatch replay must not mutate the automaton/history.
     histories=tuple(batch.context.contexts)
     for _ in range(2):model.components(batch)
@@ -51,6 +58,21 @@ def main():
     with torch.no_grad():incremental=model.representations(contexts)[2].clone()
     replay=model.representations(contexts)[2].detach()
     assert torch.allclose(incremental,replay,atol=1e-6)
+    histories = [(0, 0, 1), (0, 1, 1), (0, 0), (0, 0), (0,)]
+    branching = [TLTContext(old_context.ldba, states[-1], states) for states in histories]
+    nodes, pooled, graph = model.encode_graph(old_context.ldba)
+    shared = model.replay_history(branching, {old_context.ldba: (nodes, pooled, graph)})
+    indices = {state: index for index, state in enumerate(graph.state_ids)}
+    independent = torch.stack([
+        model.history(nodes[[indices[state] for state in states]].unsqueeze(0))[0][0, -1]
+        for states in histories
+    ])
+    assert torch.allclose(shared, independent, atol=1e-6)
+    parameters = [nodes, *model.history.parameters()]
+    shared_grads = torch.autograd.grad(shared.sum(), parameters, retain_graph=True)
+    independent_grads = torch.autograd.grad(independent.sum(), parameters)
+    assert all(torch.allclose(left, right, atol=1e-6, rtol=1e-5)
+               for left, right in zip(shared_grads, independent_grads))
     for configuration in ['hv_only','msgnn_only','msgnn_track','full_no_options']:
         variant=TLTSequenceModel(env,model_configs['FlatWorld-v0'],configuration)
         distribution,parts=variant.components(batch)
@@ -69,13 +91,23 @@ def main():
         (target.parent/'vocab.pkl').write_bytes(pickle.dumps(VOCAB))
         transferred=load_model(env,'hv_track',target)
         assert all(torch.equal(v,transferred.base.state_dict()[k]) for k,v in baseline.base.state_dict().items())
+        legacy = TLTSequenceModel(env, model_configs['FlatWorld-v0'], 'hv_track', protocol=LEGACY_PROTOCOL)
+        torch.save(dict(protocol=LEGACY_PROTOCOL, configuration='hv_track', model_state=legacy.state_dict()), target)
+        migrated = load_model(env, 'hv_track', target)
+        with torch.no_grad():
+            assert torch.allclose(legacy.components(batch)[1]['total'], migrated.components(batch)[1]['total'], atol=1e-6)
     state=curriculum_state(curriculum);buffer=io.BytesIO();torch.save(state,buffer);buffer.seek(0)
     restored=restore_curriculum(copy.deepcopy(curricula['FlatWorld-v0']),torch.load(buffer,weights_only=False))
     assert restored.stage_index==curriculum.stage_index and restored.num_updates==curriculum.num_updates
     # Force tiny complete episodes only inside this test, to verify MC delivery.
     short=CurriculumContext(make_env('FlatWorld-v0',sampler,sequence=True,max_steps=8));short.reset(seed=2)
-    ppo=PPOConfig(epochs=2,batch_size=8,steps_per_process=16,discount=.98)
+    ppo=PPOConfig(epochs=2,batch_size=8,steps_per_process=16,discount=.98,actor_advantage_clip=(-1.,1.))
     algo=TLTPPO([short],model,'cpu',ppo,preprocess_obss=preprocess_tlt)
+    advantage = torch.tensor([3., -4., .25])
+    log_ratio = torch.tensor([1.5, .5, 1.]).log()
+    assert torch.allclose(algo.actor_loss(log_ratio, torch.zeros(3), advantage), torch.tensor(-.65 / 3))
+    assert TLTPPO.actor_loss is PPO.actor_loss
+    assert torch.equal(advantage, torch.tensor([3., -4., .25]))
     exps,logs=algo.collect_experiences()
     assert logs['completed_mc_examples']>=8
     assert len(exps.short_target)==16
@@ -99,7 +131,9 @@ def main():
            'base_policy_identical_at_initialization','side_effect_free_forward_replay','strict_checkpoint_roundtrip_and_rejection',
            'completed_episode_mc_delivered','one_step_short_td_targets','all_core_gradient_paths','actor_updates',
            'cache_invalidated_after_updates','wall_penalty_preserved','inference_cache_matches_full_history',
-           'all_six_configurations_forward','original_checkpoint_warm_start','curriculum_state_serializable'],metrics=metrics)
+           'all_six_configurations_forward','original_checkpoint_warm_start','curriculum_state_serializable',
+           'long_head_environment_gradient','legacy_checkpoint_migration','actor_only_advantage_clipping',
+           'shared_history_forward_and_gradients'],metrics=metrics)
     import argparse
     parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path);args=parser.parse_args()
     if args.output:

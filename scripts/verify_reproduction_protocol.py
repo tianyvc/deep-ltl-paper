@@ -10,6 +10,9 @@ PROTOCOL = ROOT / "configurations/reproduction_protocol.json"
 TASKS = ROOT / "configurations/paper_tasks.json"
 MODEL = ROOT / "src/model/tlt_sequence.py"
 PPO = ROOT / "src/torch_ac/algos/tlt_ppo.py"
+PPO_CONFIG = ROOT / "src/config/ppo_config.py"
+PPO_BASE = ROOT / "src/torch_ac/algos/ppo.py"
+TRAIN = ROOT / "src/train/train_tlt.py"
 MAPPING = ROOT / "results/validation/stage0-20261206/mapping.json"
 
 
@@ -55,7 +58,7 @@ def main():
         "protocol_sha256": digest(PROTOCOL),
         "paper_source_sha256": digest(ROOT / spec["paper_source"]),
         "task_source_sha256": digest(TASKS),
-        "implementation_sources": {str(p.relative_to(ROOT)): digest(p) for p in [MODEL, PPO]},
+        "implementation_sources": {str(p.relative_to(ROOT)): digest(p) for p in [MODEL, PPO, PPO_CONFIG, PPO_BASE, TRAIN]},
         "declared_training": spec["training"],
         "declared_evaluation": spec["evaluation"],
         "declared_configurations": spec["configurations"],

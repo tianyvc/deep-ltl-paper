@@ -17,7 +17,7 @@ class AutomatonGraph:
     progress_edges: tuple
 
     @classmethod
-    def from_ldba(cls, ldba):
+    def from_ldba(cls, ldba, *, simplify_large_guards=False):
         ldba.compute_sccs() if not ldba.state_to_scc else None
         states = tuple(sorted(ldba.state_to_transitions))
         mapping = {state: index for index, state in enumerate(states)}
@@ -49,7 +49,13 @@ class AutomatonGraph:
         for edge in transitions:
             # Environment pruning enumerates unordered assignments. Canonicalize
             # equivalent Boolean guards before sequence encoding.
-            guard_label = sympy_to_str(simplify(to_sympy(edge.label))) if not edge.is_epsilon() else None
+            if edge.is_epsilon():
+                guard_label = None
+            else:
+                expression = to_sympy(edge.label)
+                if simplify_large_guards or len(expression.free_symbols) <= 8:
+                    expression = simplify(expression)
+                guard_label = sympy_to_str(expression)
             guards.append(tuple(vocabulary[token] for token in re.findall(r"[A-Za-z_][A-Za-z_0-9]*|[!&|()]", guard_label)) if not edge.is_epsilon() else (0,))
             source, target = edge.source, edge.target
             if edge.is_epsilon():
