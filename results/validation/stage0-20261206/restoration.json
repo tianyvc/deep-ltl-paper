@@ -1,0 +1,243 @@
+{
+  "head": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+  "tracked_files": 987,
+  "missing_at_snapshot": [
+    "docs/METHOD_AND_IMPLEMENTATION.md",
+    "docs/PAPER_VERSIONS.md",
+    "docs/SUBMISSION_GUIDE.md",
+    "docs/VALIDATION.md",
+    "docs/WORKSPACE.md",
+    "eval_datasets/FlatWorld-big-12-v0/tasks.txt",
+    "eval_datasets/FlatWorld-big-12-v0/tasks_ltl2action.txt",
+    "eval_datasets/FlatWorld-big-16-v0/tasks.txt",
+    "eval_datasets/FlatWorld-big-16-v0/tasks_ltl2action.txt",
+    "eval_datasets/FlatWorld-big-20-v0/tasks.txt",
+    "eval_datasets/FlatWorld-big-20-v0/tasks_ltl2action.txt",
+    "eval_datasets/FlatWorld-big-8-v0/tasks.txt",
+    "eval_datasets/FlatWorld-big-8-v0/tasks_ltl2action.txt",
+    "eval_datasets/FlatWorld-v0/tasks.txt",
+    "eval_datasets/FlatWorld-v0/tasks_ltl2action.txt",
+    "eval_datasets/LetterEnv-v0/tasks.txt",
+    "eval_datasets/LetterEnv-v0/tasks_ltl2action.txt",
+    "eval_datasets/PointLtl2-v0/tasks.txt",
+    "eval_datasets/PointLtl2-v0/tasks_ltl2action.txt",
+    "overleaf/HiLTL-ISJ/architecture.tex",
+    "overleaf/HiLTL-ISJ/manuscript.pdf",
+    "overleaf/HiLTL-ISJ/manuscript.tex",
+    "overleaf/HiLTL-ISJ/performance.tex",
+    "overleaf/HiLTL-ISJ/semantics_gate.tex",
+    "overleaf/HiLTL-PAKDD/architecture.tex",
+    "overleaf/HiLTL-PAKDD/manuscript.pdf",
+    "overleaf/HiLTL-PAKDD/manuscript.tex",
+    "overleaf/HiLTL-PAKDD/performance.tex",
+    "overleaf/HiLTL-PAKDD/semantics_gate.tex",
+    "overleaf/HiLTL-final/LTL/figure2_fusion.pdf",
+    "overleaf/HiLTL-final/LTL/figure6_architecture.pdf",
+    "overleaf/HiLTL-final/LTL/figure_automaton_enhanced.pdf",
+    "overleaf/HiLTL-final/LTL/figure_limitations.pdf",
+    "overleaf/HiLTL-final/TLT.pdf",
+    "paper/DeepLTL-ICLR2025.pdf",
+    "requirements.txt",
+    "src/envs/zones/safety-gymnasium/README.md"
+  ],
+  "preserved_changes": {
+    "scripts/build_paper_versions.py": "24970709592a4ce58288c8bc9c06a4cac541c05ec3af382b02f1f16dd9cd9975"
+  },
+  "original_index_bytes": 0,
+  "restoration_sources": {
+    "docs/METHOD_AND_IMPLEMENTATION.md": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "939a64c4ae1e297a78ce5be6d7302b9334917c2f36389e14184007c832083332"
+    },
+    "docs/PAPER_VERSIONS.md": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "20772e9905ed1546dba1f15c6448965879c33d720ada8570e335b6777983e7a5"
+    },
+    "docs/SUBMISSION_GUIDE.md": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "6884a9674a9bc04bc98c393cf2dcd7e8250267f74ee4c45632f4d1a855ce924e"
+    },
+    "docs/VALIDATION.md": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "88bb7e49dde1fc0d9658e0c2fe08de72f7759818e239f611670b56c51c8992ba"
+    },
+    "docs/WORKSPACE.md": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "1ecd41f09b780bef25abc88e5f49feb5ea12c4baa8a030585c7410861661a89a"
+    },
+    "eval_datasets/FlatWorld-big-12-v0/tasks.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "e872b313af6236d143e87e9e773cfc6a71e6b0878177fd85b69630cb1d799c53"
+    },
+    "eval_datasets/FlatWorld-big-12-v0/tasks_ltl2action.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "4c313a0f5857a7daa88e3f84170e915f455f29cef6e7eeb00b64595fff1aba69"
+    },
+    "eval_datasets/FlatWorld-big-16-v0/tasks.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "1279c87dc88e0f59bcbc9f81365845c3c4f66ba4556b5f8078e63340209fd93c"
+    },
+    "eval_datasets/FlatWorld-big-16-v0/tasks_ltl2action.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "e836ea3f7ddffe6875a46fa28abbf19825580fbea1d379eb0103e8f3e2fe8b8a"
+    },
+    "eval_datasets/FlatWorld-big-20-v0/tasks.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "e59c5a5831a02cbc0e7b72387c099f0d49612c7328f81f91446c72953668291b"
+    },
+    "eval_datasets/FlatWorld-big-20-v0/tasks_ltl2action.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "69c6178a8e60b4c5b17a19b940f2c03b9ce247dee8bf3439cdcd5e8ddd972b69"
+    },
+    "eval_datasets/FlatWorld-big-8-v0/tasks.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "41f351d33773bd156febbc5a697ee92091b1667c4ff0bf6d44d904151190d132"
+    },
+    "eval_datasets/FlatWorld-big-8-v0/tasks_ltl2action.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "8c1c4a012df7949f26db05cd8373225fdd11b50d58d849a61fc440ccf6a4768e"
+    },
+    "eval_datasets/FlatWorld-v0/tasks.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "a1756f3b8318307258bc3a7922d100116cd9534301eabb10f1c7455703af65e0"
+    },
+    "eval_datasets/FlatWorld-v0/tasks_ltl2action.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "eb6808034b3a9589b3d34ebb1abcc900fd6f33102e9829d0315c31fefb6c0208"
+    },
+    "eval_datasets/LetterEnv-v0/tasks.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "c91a1e4ec51b3181c08cb68460c47d48f9daf8dcbe242aa22bab26993c0b6268"
+    },
+    "eval_datasets/LetterEnv-v0/tasks_ltl2action.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "b6085e46d16663526abfdd441f584fe2b2af23ad6f27665f7d33177929add599"
+    },
+    "eval_datasets/PointLtl2-v0/tasks.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "20c87b5ba134443e91e06db892a54ff330551e480d04643f3a3eeb3d311144ea"
+    },
+    "eval_datasets/PointLtl2-v0/tasks_ltl2action.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "2be7c56c81c7bf8c9212db012a6156a76c428a8772836657cbface70c307e505"
+    },
+    "overleaf/HiLTL-ISJ/architecture.tex": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-ISJ-source.zip",
+      "sha256": "bbc298075b5c41c707ed23cccd0a5c58591ac31cc70fb15e93f94c57608bac2a"
+    },
+    "overleaf/HiLTL-ISJ/author-info.tex": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-ISJ-source.zip",
+      "sha256": "9c6c77406b08f9889f997d52bdda5b5b79588adfc6ac3cb9887212ffad46454a"
+    },
+    "overleaf/HiLTL-ISJ/figures/zoneenv_FGgreen.png.png": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-ISJ-source.zip",
+      "sha256": "4e6df42b314b1f154427cd9463f23b32e9b15ffa2d4ea9140660a5948342fe85"
+    },
+    "overleaf/HiLTL-ISJ/figures/zoneenv_gFblue_yellow.png.png": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-ISJ-source.zip",
+      "sha256": "2a0daed6febda01cfb472c26c8e2f496558c2ee4591e89d2074481c98e15092e"
+    },
+    "overleaf/HiLTL-ISJ/manuscript.pdf": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-ISJ-source.zip",
+      "sha256": "b40b53d64eba785b3515c5ad622aa52ba3ecf8c43e7df1766fb3e78c9cefe3ba"
+    },
+    "overleaf/HiLTL-ISJ/manuscript.tex": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-ISJ-source.zip",
+      "sha256": "a1777d7928d941d5674cc0959e854380c4157c37198b61c3cd3dc1d75c234fa9"
+    },
+    "overleaf/HiLTL-ISJ/performance.tex": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-ISJ-source.zip",
+      "sha256": "0e8e2581721e261700032544c65bd2de092875a2d4e5ecaf8594dd215163387b"
+    },
+    "overleaf/HiLTL-ISJ/readout_gate.tex": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-ISJ-source.zip",
+      "sha256": "2186201114bed42e5288586ae17457af093db8b7a4f0a0450115af3a0ec7fd59"
+    },
+    "overleaf/HiLTL-ISJ/ref.bib": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-ISJ-source.zip",
+      "sha256": "abea4319ca9d428c40d8f627c8d9d8f7fd434cda669c1605bcc49370036c977a"
+    },
+    "overleaf/HiLTL-ISJ/semantics_gate.tex": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-ISJ-source.zip",
+      "sha256": "406e04a6986d66b296307fa7161cceca76eb469cebebcc6a09eb5d4b346d7020"
+    },
+    "overleaf/HiLTL-PAKDD/architecture.tex": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-PAKDD-source.zip",
+      "sha256": "bbc298075b5c41c707ed23cccd0a5c58591ac31cc70fb15e93f94c57608bac2a"
+    },
+    "overleaf/HiLTL-PAKDD/figures/zoneenv_FGgreen.png.png": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-PAKDD-source.zip",
+      "sha256": "4e6df42b314b1f154427cd9463f23b32e9b15ffa2d4ea9140660a5948342fe85"
+    },
+    "overleaf/HiLTL-PAKDD/figures/zoneenv_gFblue_yellow.png.png": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-PAKDD-source.zip",
+      "sha256": "2a0daed6febda01cfb472c26c8e2f496558c2ee4591e89d2074481c98e15092e"
+    },
+    "overleaf/HiLTL-PAKDD/llncs.cls": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-PAKDD-source.zip",
+      "sha256": "04ec99046ad9867f6cd54ffd1ef8c47c767b327d1baec77536db0528cd492fa2"
+    },
+    "overleaf/HiLTL-PAKDD/manuscript.pdf": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-PAKDD-source.zip",
+      "sha256": "f00c7baebfff10f045dfd5f1513a8d4f105de364ce339802ac125f5bfcfee5ca"
+    },
+    "overleaf/HiLTL-PAKDD/manuscript.tex": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-PAKDD-source.zip",
+      "sha256": "55717eb67f6fb1ff62cdaad79bcfd541fcb537097798fdf73e99ac8e05f9ce7a"
+    },
+    "overleaf/HiLTL-PAKDD/performance.tex": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-PAKDD-source.zip",
+      "sha256": "0e8e2581721e261700032544c65bd2de092875a2d4e5ecaf8594dd215163387b"
+    },
+    "overleaf/HiLTL-PAKDD/readout_gate.tex": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-PAKDD-source.zip",
+      "sha256": "2186201114bed42e5288586ae17457af093db8b7a4f0a0450115af3a0ec7fd59"
+    },
+    "overleaf/HiLTL-PAKDD/ref.bib": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-PAKDD-source.zip",
+      "sha256": "91e8d9b5c78ac381980b155375680b3b448c72ec87ea1ebfd138a348359b4381"
+    },
+    "overleaf/HiLTL-PAKDD/semantics_gate.tex": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-PAKDD-source.zip",
+      "sha256": "406e04a6986d66b296307fa7161cceca76eb469cebebcc6a09eb5d4b346d7020"
+    },
+    "overleaf/HiLTL-PAKDD/splncs04.bst": {
+      "source": "experiments/loss-weight-20261108/exports/HiLTL-PAKDD-source.zip",
+      "sha256": "f36c3a17e5304a692706359aafa9de709395a085e579eb47c027095aeaa35174"
+    },
+    "overleaf/HiLTL-final/LTL/figure2_fusion.pdf": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "983dec6c5502a378c00d6213408f00de387a05f5dfcf4253460d18bb607f6441"
+    },
+    "overleaf/HiLTL-final/LTL/figure6_architecture.pdf": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "bfab4bc0b5904f79f1fcca808d4605cdbcef78ed6be29b9ddf6498e4c27f4b86"
+    },
+    "overleaf/HiLTL-final/LTL/figure_automaton_enhanced.pdf": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "1c5e5ba2c5ebe781ba2d52c7cc71df728f38550ba88771933413b008fb5fba2f"
+    },
+    "overleaf/HiLTL-final/LTL/figure_limitations.pdf": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "d8e48cd1b89bc3d2995eb23ae4e5972492412701c6eccd27779ab3d39fad484c"
+    },
+    "overleaf/HiLTL-final/TLT.pdf": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "f8f67f067678d10252a64d861c89f55491a52a48913df37efb255caa7a8febc9"
+    },
+    "paper/DeepLTL-ICLR2025.pdf": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "73f371564a844caf6036254062f600089653e89e8921ec5c8c0960d41baccdba"
+    },
+    "requirements.txt": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "c96fac633bb6764bc69c16f0e14f9f3367c08c78558859019993f92f39196958"
+    },
+    "src/envs/zones/safety-gymnasium/README.md": {
+      "source": "c746a9f470d92c4d9e3ed4d6b07e28626e86ad7b",
+      "sha256": "8c05755b2737e49a75053843e44b9efb1983d1b0aa4d68afdfefbe1e68915b0f"
+    }
+  },
+  "restored_missing": 37,
+  "verified_commit_index": true
+}

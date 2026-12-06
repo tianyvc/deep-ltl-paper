@@ -16,6 +16,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 LONG = ROOT / 'overleaf/HiLTL-final'
 OUT = ROOT / 'results/submission/venue-versions-20261030'
+WORK = ROOT / 'experiments/venue-versions-20261030'
 
 
 def digest(path):
@@ -161,7 +162,7 @@ def build(venue):
 
     source = ROOT / 'overleaf' / ('HiLTL-' + venue)
     content = check_content(source, venue)
-    work = ROOT / 'experiments/venue-versions-20261030' / venue
+    work = WORK / venue
     work.mkdir(parents=True, exist_ok=True)
     for path in source.iterdir():
         if path.is_file() and path.suffix in {'.tex', '.bib', '.cls', '.bst', '.sty'}:
@@ -196,6 +197,7 @@ def build(venue):
     pdf = fitz.open(work / 'manuscript.pdf')
     report = dict(venue=venue, environment=os.environ.get('CONDA_DEFAULT_ENV'),
                   source_sha256=digest(source / 'manuscript.tex'), bib_sha256=digest(source / 'ref.bib'),
+                  tex_files_sha256={p.name: digest(p) for p in source.glob('*.tex')},
                   runs=runs, pages=len(pdf), page_limit=8 if venue == 'ISJ' else 12,
                   page_sizes_pt=[[round(p.rect.width, 2), round(p.rect.height, 2)] for p in pdf],
                   abstract_words=len(abstract.split()), citation_count=len(citations),
@@ -211,7 +213,6 @@ def build(venue):
                   type3_fonts=sorted({font[3] for page in pdf for font in page.get_fonts() if font[2] == 'Type3'}),
                   template_files={p.name: digest(p) for p in source.iterdir() if p.suffix in {'.cls', '.bst'}})
     (work / 'extracted.txt').write_text('\n'.join(page.get_text() for page in pdf), encoding='utf-8')
-    shutil.copy2(work / 'manuscript.pdf', source / 'manuscript.pdf')
     assert report['pages'] <= report['page_limit'], (venue, 'Page limit exceeded')
     assert not any(report[key] for key in ['missing_citations', 'unused_bib', 'undefined_refs', 'duplicate_labels', 'overfull'])
     assert report['all_fonts_embedded']
@@ -222,7 +223,8 @@ def build(venue):
         pdf_text = '\n'.join(page.get_text() for page in pdf)
         for identity in ['tianyvc', '1038095778', 'FolkLorEra', 'chenyuetan', 'github.com/tianyvc', '/home/dell']:
             assert identity.lower() not in (pdf_text + str(pdf.metadata)).lower()
-    export = ROOT / 'experiments/venue-versions-20261030/exports' / ('HiLTL-' + venue + '-source.zip')
+    shutil.copy2(work / 'manuscript.pdf', source / 'manuscript.pdf')
+    export = WORK / 'exports' / ('HiLTL-' + venue + '-source.zip')
     export.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(export, 'w', zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(source.rglob('*')):
@@ -233,13 +235,13 @@ def build(venue):
     return report
 
 
-def verify_exports():
+def verify_exports(venues):
     """Compile the exported ZIPs in fresh directories with no long-paper fallback."""
     import fitz
 
     results = []
-    parent = ROOT / 'experiments/venue-versions-20261030'
-    for venue in ['ISJ', 'PAKDD']:
+    parent = WORK
+    for venue in venues:
         previous = json.loads((OUT / (venue.lower() + '-build.json')).read_text())
         exported = ROOT / previous['source_archive']['path']
         assert digest(exported) == previous['source_archive']['sha256']
@@ -270,19 +272,21 @@ def verify_exports():
     print(json.dumps(results, ensure_ascii=False, indent=2))
 
 
-def review_layout():
+def review_layout(venues):
     """Export every PDF page for visual review and record where captions occur."""
     import fitz
     from PIL import Image, ImageDraw
-    preview = ROOT / 'experiments/venue-versions-20261030/previews'
-    preview.mkdir(exist_ok=True)
+    preview = WORK / 'previews'
+    preview.mkdir(parents=True, exist_ok=True)
     reports = []
-    for venue in ['ISJ', 'PAKDD']:
+    for venue in venues:
         document = fitz.open(ROOT / f'overleaf/HiLTL-{venue}/manuscript.pdf')
         pages, thumbnails = [], []
         for index, page in enumerate(document, 1):
-            page.get_pixmap(matrix=fitz.Matrix(1.25, 1.25)).save(
-                preview / f'{venue}-page-{index}.png')
+            # Use Poppler for visual QA when it is available; extraction remains MuPDF.
+            if not shutil.which('pdftoppm'):
+                page.get_pixmap(matrix=fitz.Matrix(1.25, 1.25)).save(
+                    preview / f'{venue}-page-{index}.png')
             pix = page.get_pixmap(matrix=fitz.Matrix(.65, .65))
             im = Image.frombytes('RGB', [pix.width, pix.height], pix.samples)
             canvas = Image.new('RGB', (pix.width, pix.height + 24), '#dddddd')
@@ -305,32 +309,47 @@ def review_layout():
         for index, im in enumerate(thumbnails):
             sheet.paste(im, ((index % 3) * width, (index // 3) * height))
         sheet.save(preview / f'{venue}-contact.png')
+        if shutil.which('pdftoppm'):
+            subprocess.run(['pdftoppm', '-r', '110', '-png',
+                            str(ROOT / f'overleaf/HiLTL-{venue}/manuscript.pdf'),
+                            str(preview / f'{venue}-poppler')], check=True, capture_output=True)
         reports.append(dict(venue=venue, pdf_sha256=digest(ROOT / f'overleaf/HiLTL-{venue}/manuscript.pdf'),
+                            rendering_engine='Poppler' if shutil.which('pdftoppm') else 'MuPDF',
                             pages=pages))
     (OUT / 'layout-review.json').write_text(json.dumps(reports, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(reports, indent=2))
 
 
 def main():
+    global OUT, WORK
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fetch-requirements', action='store_true')
     parser.add_argument('--check-exports', action='store_true')
     parser.add_argument('--review-layout', action='store_true')
     parser.add_argument('--venue', choices=['ISJ', 'PAKDD', 'all'], default='all')
+    parser.add_argument('--report-dir', type=Path, default=OUT,
+                        help='Evidence directory; use a dated directory for a new revision.')
+    parser.add_argument('--work-dir', type=Path, default=WORK,
+                        help='Build, preview, and ZIP directory (normally under experiments).')
     args = parser.parse_args()
     if os.environ.get('CONDA_DEFAULT_ENV') != 'wty_LTL':
         raise RuntimeError('Run only in the remote conda environment wty_LTL')
+    OUT = (ROOT / args.report_dir).resolve()
+    WORK = (ROOT / args.work_dir).resolve()
+    OUT.mkdir(parents=True, exist_ok=True)
+    WORK.mkdir(parents=True, exist_ok=True)
+    venues = ['ISJ', 'PAKDD'] if args.venue == 'all' else [args.venue]
     if args.fetch_requirements:
         fetch_requirements()
         return
     if args.check_exports:
-        verify_exports()
+        verify_exports(venues)
         return
     if args.review_layout:
-        review_layout()
+        review_layout(venues)
         return
     before = {str(p.relative_to(ROOT)): digest(p) for p in LONG.rglob('*') if p.is_file()}
-    reports = [build(v) for v in (['ISJ', 'PAKDD'] if args.venue == 'all' else [args.venue])]
+    reports = [build(v) for v in venues]
     assert before == {str(p.relative_to(ROOT)): digest(p) for p in LONG.rglob('*') if p.is_file()}
     OUT.mkdir(parents=True, exist_ok=True)
     for report in reports:

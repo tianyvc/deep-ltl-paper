@@ -6,23 +6,11 @@
 
 项目文档维护方法、验证、投稿指南、论文版本对照和本说明；README负责入口和使用，排查不再新增长期MD。AGENTS.md与第三方README/许可证为必要元信息。新实验放忽略的 `experiments/<唯一名称>/`，保留配置、seed、checkpoint哈希、逐回合和失败记录；精选紧凑证据再进入results，不提交权重、缓存或成套编译中间文件。论文适配稿的成品PDF随源码保留，编译中间文件及可重建ZIP导出放experiments。
 
-## 2. 可恢复归档
+## 2. 阶段 0 恢复与清理
 
-本次档案在仓库**同级** `deep-ltl-paper-archive-20261029-submission/`，远端路径：
+2026-12-06 从 Git 对象及 2026-11-08 投稿导出包恢复缺失文件和当前终稿。修复后的远端 `wty_LTL` 通过合同测试、三环境微型训练及评估。恢复来源、哈希、环境检查和运行证据见 [阶段 0 记录](../results/validation/stage0-20261206/README.md)。
 
-```text
-/home/dell/workspace/Tianyvc/deep-ltl-paper-archive-20261029-submission/
-  manifest.json                 # 原路径、目标、SHA256、大小
-  protected-before.json        # 终稿、原评估资源及CSV保护清单
-  working-tree-before.patch    # 整理前已跟踪文件未提交补丁
-  status-before.txt
-  snapshot/                    # 原README及未提交源码补充快照
-  files/                       # 按原相对路径保存的旧稿、文档、实验与缓存
-```
-
-移出：旧 `overleaf/TLT/`、`overleaf/HiLTL-new/`、原docs审校历史、旧review及已提取关键证据的light-validation结果、旧campaign/probe、experiments历史模型和日志、缓存。旧 `TLT__Copy_` 此前已删除，未恢复。范围和manifest哈希见 [archive.json](../results/validation/archive.json)。Git历史未重写，其他日期的同级档案未清除。
-
-档案不进入GitHub，新克隆只含活动代码与共享证据。恢复时在 `files/<原路径>` 查找，核对manifest SHA256后复制到新目录，避免覆盖当前版本；历史JSON中的experiments路径也如此恢复。自动机jar、定制环境mesh/XML/纹理及许可证为运行资源，已保留。135份保护文件（终稿、原评估资源及8份CSV）整理前后哈希一致。
+随后清理了旧投稿修订目录、重复源码 ZIP、历史 checkpoint、临时构建产物和两个同级 archive。历史报告中的原始路径仅用于追溯。自动机 jar、定制环境 mesh/XML/纹理、评估数据、参考 CSV、论文源文件和紧凑验证证据保留在当前仓库中。此前的归档范围和 manifest 哈希见 [archive.json](../results/validation/archive.json)。
 
 ## 3. 发布与认证
 

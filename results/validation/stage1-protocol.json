@@ -1,0 +1,87 @@
+{
+  "protocol_version": "hiltl-paper-reproduction-v1",
+  "paper_source_sha256": "0820cc85ae27b176a101b0c9f03b4fd9b41d747993ad59d1034043d497694e26",
+  "task_source_sha256": "666c1a1bb7d8045bfd9bceb52dadf819df7d9c7c2f116ca6e4dfd437b1685e0c",
+  "implementation_sources": {
+    "src/model/tlt_sequence.py": "cb8a50990eb54bd86de812b81c9fafc977c1ffa1b6403166cdc143373c923692",
+    "src/torch_ac/algos/tlt_ppo.py": "87ab268a95941ea0f46fe50584c4caee2cbc2f2c3657a8029e9d764e0fd2ba74"
+  },
+  "declared_training": {
+    "timesteps": 1000000,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "minibatch_size": 64,
+    "learning_rate": 0.0003,
+    "actor_advantage_clip": [
+      -1.0,
+      1.0
+    ],
+    "mc_loss_weight": 0.3,
+    "evaluation_episodes_per_seed": 500
+  },
+  "declared_configurations": {
+    "baseline": {
+      "hv": false,
+      "msgnn": false,
+      "tracking": false,
+      "options": false
+    },
+    "hv_only": {
+      "hv": true,
+      "msgnn": false,
+      "tracking": false,
+      "options": false
+    },
+    "msgnn_only": {
+      "hv": false,
+      "msgnn": true,
+      "tracking": false,
+      "options": false
+    },
+    "hv_track": {
+      "hv": true,
+      "msgnn": false,
+      "tracking": true,
+      "options": false
+    },
+    "msgnn_track": {
+      "hv": false,
+      "msgnn": true,
+      "tracking": true,
+      "options": false
+    },
+    "full_no_options": {
+      "hv": true,
+      "msgnn": true,
+      "tracking": true,
+      "options": false
+    }
+  },
+  "historical_reference": {
+    "full_all": {
+      "hv": true,
+      "msgnn": true,
+      "tracking": true,
+      "options": true
+    },
+    "supported_by_maintained_entrypoint": false,
+    "reason": "The final paper does not specify a unique Options learner and termination protocol."
+  },
+  "known_implementation_gaps": [
+    "long_value_head_environment_state",
+    "actor_advantage_clipping",
+    "historical_automaton_counts",
+    "options_full_all"
+  ],
+  "checks": {
+    "fixed_gate": true,
+    "mc_weight": true,
+    "three_gat_layers": true,
+    "options_explicitly_historical": true
+  }
+}

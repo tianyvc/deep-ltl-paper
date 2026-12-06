@@ -1,0 +1,70 @@
+{
+  "protocol_version": "hiltl-paper-reproduction-v1",
+  "paper_source": "overleaf/HiLTL-final/LTL/manuscript.tex",
+  "environments": {
+    "PointLtl2-v0": {"discount": 0.998, "action_mode": "continuous"},
+    "LetterEnv-v0": {"discount": 0.94, "action_mode": "discrete"},
+    "FlatWorld-v0": {"discount": 0.98, "action_mode": "discrete"}
+  },
+  "training": {
+    "timesteps": 1000000,
+    "seeds": [1, 2, 3, 4, 5],
+    "minibatch_size": 64,
+    "learning_rate": 0.0003,
+    "actor_advantage_clip": [-1.0, 1.0],
+    "mc_loss_weight": 0.3,
+    "evaluation_episodes_per_seed": 500
+  },
+  "tasks": {
+    "finite": {
+      "PointLtl2-v0": [
+        {"id": "phi1", "formula": "F blue & F green"},
+        {"id": "phi2", "formula": "F blue & F green & F yellow"},
+        {"id": "phi3", "formula": "(!blue U green) & F yellow"}
+      ],
+      "LetterEnv-v0": [
+        {"id": "phi1", "formula": "F a & F b"},
+        {"id": "phi2", "formula": "F a & F b & F c"},
+        {"id": "phi3", "formula": "(!a U b) & F c"}
+      ],
+      "FlatWorld-v0": [
+        {"id": "phi1", "formula": "F blue & F green"},
+        {"id": "phi2", "formula": "F blue & F green & F yellow"},
+        {"id": "phi3", "formula": "(!blue U green) & F yellow"}
+      ]
+    },
+    "recurrent_diagnostic": {
+      "PointLtl2-v0": [
+        {"id": "recurrent-single", "formula": "G F green"},
+        {"id": "recurrent-multiple", "formula": "G F blue & G F yellow"}
+      ],
+      "LetterEnv-v0": [
+        {"id": "recurrent-single", "formula": "G F b"},
+        {"id": "recurrent-multiple", "formula": "G F a & G F c"}
+      ],
+      "FlatWorld-v0": [
+        {"id": "recurrent-single", "formula": "G F green"},
+        {"id": "recurrent-multiple", "formula": "G F blue & G F yellow"}
+      ]
+    }
+  },
+  "configurations": {
+    "baseline": {"hv": false, "msgnn": false, "tracking": false, "options": false},
+    "hv_only": {"hv": true, "msgnn": false, "tracking": false, "options": false},
+    "msgnn_only": {"hv": false, "msgnn": true, "tracking": false, "options": false},
+    "hv_track": {"hv": true, "msgnn": false, "tracking": true, "options": false},
+    "msgnn_track": {"hv": false, "msgnn": true, "tracking": true, "options": false},
+    "full_no_options": {"hv": true, "msgnn": true, "tracking": true, "options": false}
+  },
+  "historical_reference": {
+    "full_all": {"hv": true, "msgnn": true, "tracking": true, "options": true},
+    "supported_by_maintained_entrypoint": false,
+    "reason": "The final paper does not specify a unique Options learner and termination protocol."
+  },
+  "known_implementation_gaps": [
+    "long_value_head_environment_state",
+    "actor_advantage_clipping",
+    "historical_automaton_counts",
+    "options_full_all"
+  ]
+}

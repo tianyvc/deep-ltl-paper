@@ -1,0 +1,42 @@
+[
+  {
+    "name": "transition",
+    "command": [
+      "/home/dell/anaconda3/envs/wty_LTL/bin/python",
+      "tests/test_curriculum_transition.py"
+    ],
+    "returncode": 0,
+    "log": "experiments/stage0-20261206/transition.log"
+  },
+  {
+    "name": "contracts",
+    "command": [
+      "/home/dell/anaconda3/envs/wty_LTL/bin/python",
+      "tests/test_tlt_curriculum.py"
+    ],
+    "returncode": 0,
+    "log": "experiments/stage0-20261206/contracts.log"
+  },
+  {
+    "name": "mapping",
+    "command": [
+      "/home/dell/anaconda3/envs/wty_LTL/bin/python",
+      "tests/test_paper_mapping.py",
+      "--output",
+      "experiments/stage0-20261206/mapping.json"
+    ],
+    "returncode": 0,
+    "log": "experiments/stage0-20261206/mapping.log"
+  },
+  {
+    "name": "upstream",
+    "command": [
+      "/home/dell/anaconda3/envs/wty_LTL/bin/python",
+      "scripts/verify_tlt_upstream.py",
+      "--output",
+      "experiments/stage0-20261206/upstream.json"
+    ],
+    "returncode": 0,
+    "log": "experiments/stage0-20261206/upstream.log"
+  }
+]

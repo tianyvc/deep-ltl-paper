@@ -1,15 +1,41 @@
-% Exact displayed aggregate gains in long-paper Table overall_performance.
-% Native vector redraw of original Figure 5 left; negative result also retained.
-\begin{tikzpicture}[x=.105\linewidth,y=.29cm,
- every node/.style={font=\footnotesize}]
-\draw[->] (-1,-.6) -- (-1,7.6) node[above right]{Relative SR gain (\%)};
-\foreach \y in {0,2,4,6} {
- \draw[gray!25] (-1,\y) -- (7,\y);
- \node[left] at (-1,\y) {\y};
+% Displayed aggregate SRs/gains and all configuration flags from the long paper.
+\begin{tikzpicture}[x=\linewidth,y=.36cm,>=stealth,
+ every node/.style={font=\fontsize{8}{9.5}\selectfont},
+ doton/.style={circle,draw=black!60,fill=black!60,inner sep=1.35pt},
+ dotoff/.style={circle,draw=black!35,fill=white,inner sep=1.35pt}]
+\fill[violet!7] (.005,-3.43) rectangle (.995,-4.43);
+\node[anchor=east,font=\fontsize{8}{9.5}\selectfont\bfseries] at (.245,.02) {Configuration};
+\foreach \x/\lab in {.30/H,.34/M,.38/T,.42/O}
+ \node at (\x,.02) {\lab};
+\node[font=\fontsize{8}{9.5}\selectfont\bfseries] at (.655,.02) {Relative gain};
+\node at (.845,.02) {(\%)};
+\node[font=\fontsize{8}{9.5}\selectfont\bfseries] at (.945,.02) {SR};
+\foreach \g in {0,2,4,6} {
+ \draw[black!13] ({.50+.045*\g},-.43) -- ({.50+.045*\g},-7.40);
+ \node at ({.50+.045*\g},-7.75) {\g};
 }
-\foreach \x/\y/\c/\lab in {0/0/gray/baseline,1/4.5/teal/HV,2/2.3/orange/M,3/6.4/violet/HV+T,4/3.1/red/M+T,5/-0.4/gray/HV+M+T,6/3.2/green/All} {
- \filldraw[fill=\c!45,draw=black] (\x-.32,0) rectangle (\x+.32,\y);
- \node[above,font=\scriptsize] at (\x,{max(0,\y)+.12}) {\y};
- \node[rotate=35,anchor=north east,font=\scriptsize] at (\x,-.8) {\lab};
+\draw[black!40,dashed,line width=.4pt] (.005,-6.50) -- (.995,-6.50);
+\foreach \x/\y/\c/\lab/\sr/\hh/\mm/\tt/\oo in {
+ 0/0/gray/baseline/.933/0/0/0/0,
+ 1/4.5/teal/HV/.975/1/0/0/0,
+ 2/2.3/teal/M/.954/0/1/0/0,
+ 3/6.4/violet/HV+T/.993/1/0/1/0,
+ 4/3.1/teal/M+T/.962/0/1/1/0,
+ 5/-0.4/orange/HV+M+T/.929/1/1/1/0,
+ 6/3.2/gray/All/.963/1/1/1/1} {
+ \pgfmathsetmacro{\row}{-\x-1}
+ \node[anchor=east] at (.245,\row) {\lab};
+ \foreach \xx/\flag in {.30/\hh,.34/\mm,.38/\tt,.42/\oo} {
+  \ifnum\flag=1 \node[doton] at (\xx,\row) {};
+  \else \node[dotoff] at (\xx,\row) {}; \fi
+ }
+ \filldraw[draw=\c!75!black,fill=\c!50,line width=.4pt]
+  (.50,{\row-.22}) rectangle ({.50+.045*\y},{\row+.22});
+ \node at (.845,\row) {\y};
+ \node at (.945,\row) {0\sr};
 }
+\draw[black!65,line width=.6pt] (.50,-.43) -- (.50,-7.40);
+\node[anchor=west,font=\fontsize{7}{8.5}\selectfont,align=left,
+ text width=.96\linewidth,inner sep=0pt,anchor=north west] at (.005,-8.40)
+ {H: HV; M: MSGNN; T: tracking; O: Options\\Filled/open: on/off. All: historical Options reference.};
 \end{tikzpicture}

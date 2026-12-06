@@ -1,0 +1,44 @@
+[
+  {
+    "name": "new",
+    "command": [
+      "/home/dell/anaconda3/envs/wty_LTL/bin/python",
+      "scripts/evaluate_tlt.py",
+      "--checkpoint",
+      "experiments/stage0-20261206/runtime/PointLtl2-v0-hv_track/status.pth",
+      "--output",
+      "experiments/stage0-20261206/evaluation-new",
+      "--episodes",
+      "1",
+      "--seed",
+      "10001",
+      "--device",
+      "cpu",
+      "--max-seconds",
+      "120"
+    ],
+    "returncode": 0,
+    "summary": "experiments/stage0-20261206/evaluation-new/summary.json"
+  },
+  {
+    "name": "archived",
+    "command": [
+      "/home/dell/anaconda3/envs/wty_LTL/bin/python",
+      "scripts/evaluate_tlt.py",
+      "--checkpoint",
+      "experiments/stage0-20261206/historical/submission-check-20261029/runtime/PointLtl2-v0-hv_track/status.pth",
+      "--output",
+      "experiments/stage0-20261206/evaluation-archived",
+      "--episodes",
+      "1",
+      "--seed",
+      "10001",
+      "--device",
+      "cpu",
+      "--max-seconds",
+      "120"
+    ],
+    "returncode": 0,
+    "summary": "experiments/stage0-20261206/evaluation-archived/summary.json"
+  }
+]

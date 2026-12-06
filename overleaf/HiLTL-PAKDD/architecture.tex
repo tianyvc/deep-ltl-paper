@@ -1,25 +1,31 @@
-% Compact layout of long-paper architecture; no additional model components.
+% Vector information flow; inputs and targets follow the long-paper equations.
 \begin{tikzpicture}[x=\linewidth,y=1cm,>=stealth,
-  every node/.style={font=\footnotesize,align=center},
-  box/.style={draw,rounded corners=2pt,inner sep=4pt}]
-\node[box,text width=.26\linewidth,fill=blue!5] (input) at (.15,0)
- {\textbf{Interaction context}\\State $s_t$; task $q_t$};
-\node[box,text width=.29\linewidth,fill=green!8] (enc) at (.50,0)
- {\textbf{Representations}\\SE-GNN; sequences\\Optional history};
-\node[box,text width=.25\linewidth,fill=blue!5] (actor) at (.85,0)
- {\textbf{Actor output}\\$\pi(a_t\mid\text{context})$\\PPO policy update};
-\node[box,text width=.26\linewidth,fill=cyan!7] (short) at (.15,-1.55)
- {\textbf{Short value head}\\State, graph, node\\One-step TD};
-\node[box,text width=.29\linewidth,fill=violet!7] (long) at (.50,-1.55)
- {\textbf{Long value head}\\State, $p$, node, history\\Completed-episode MC};
-\node[box,text width=.25\linewidth,fill=orange!8] (fusion) at (.85,-1.55)
- {\textbf{Fused PPO critic}\\$(1-\beta)\vs+\beta\vl$\\$\beta=\sigma(3(p-0.5))$};
-\draw[->] (input) -- (enc);
-\draw[->] (enc) -- (actor);
-\draw[->] (enc.south west) -- (short.north);
-\draw[->] (enc.south) -- (long.north);
-\draw[->] (input.south) -- (short.north);
-\draw[->] (long.east) -- (fusion.west);
-\draw[->] (short.south) -- ++(0,-.35) -| (fusion.south);
-\draw[->,dashed] (fusion.north) -- node[right,font=\scriptsize]{advantages} (actor.south);
+ every node/.style={font=\fontsize{8}{9.5}\selectfont,align=center},
+ box/.style={draw=black!55,rounded corners=2pt,inner sep=3pt,line width=.45pt},
+ flow/.style={->,draw=black!65,line width=.65pt},
+ tag/.style={font=\fontsize{8}{9.5}\selectfont,fill=white,inner sep=1.5pt}]
+\node[box,text width=.25\linewidth,fill=black!3] (input) at (.145,0)
+ {\textbf{Context}\\Environment $s_t$\\Logical state $q_t$};
+\node[box,text width=.28\linewidth,fill=teal!7] (enc) at (.50,0)
+ {\textbf{Representations}\\SE-GNN; sequences\\Optional history $H_t$};
+\node[box,text width=.24\linewidth,fill=black!3] (actor) at (.85,0)
+ {\textbf{Actor}\\$\pi(a_t\mid\mathrm{context})$\\Action $a_t$};
+\node[box,text width=.25\linewidth,fill=cyan!8] (short) at (.145,-1.43)
+ {\textbf{TD value head}\\$[\mathbf s_t;\mathbf z;\mathbf h_{q_t}]$\\Target: $y_t$};
+\node[box,text width=.28\linewidth,fill=violet!8] (long) at (.50,-1.43)
+ {\textbf{MC value head}\\$[\mathbf s_t;p;\mathbf h_{q_t};\mathbf h_{H_t}]$\\Target: $G_t$};
+\node[box,text width=.24\linewidth,fill=orange!9] (gate) at (.85,-1.43)
+ {\textbf{Fixed gate}\\$p=1-\bar d(q_t)$\\$\beta=\sigma(3(p-0.5))$};
+\node[box,text width=.30\linewidth,fill=teal!5] (fusion) at (.50,-2.78)
+ {\textbf{PPO critic}\\$(1-\beta)\vs+\beta\vl$};
+\draw[flow] (input) -- (enc);
+\draw[flow] (enc) -- (actor);
+\draw[flow] (input) -- (short);
+\draw[flow] (enc.south west) -- (short.north east);
+\draw[flow] (enc) -- (long);
+\draw[flow] (enc.south east) -- (gate.north west);
+\draw[flow] (short.south) |- node[pos=.67,tag,above] {$\vs$} (fusion.west);
+\draw[flow] (long) -- node[tag,right] {$\vl$} (fusion);
+\draw[flow] (gate.south) |- node[pos=.67,tag,above] {$\beta$} (fusion.east);
+\draw[flow,dashed] (fusion.south) -- (.50,-3.40) -- (.995,-3.40) |- (actor.east);
 \end{tikzpicture}

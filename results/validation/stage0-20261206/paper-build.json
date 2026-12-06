@@ -1,0 +1,92 @@
+[
+  {
+    "venue": "long",
+    "pages": 13,
+    "commands": [
+      [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ],
+      [
+        "bibtex",
+        "manuscript"
+      ],
+      [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ],
+      [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ]
+    ],
+    "extracted_text_matches": false,
+    "log": "experiments/stage0-20261206/paper-build/long/build.log"
+  },
+  {
+    "venue": "isj",
+    "pages": 8,
+    "commands": [
+      [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ],
+      [
+        "bibtex",
+        "manuscript"
+      ],
+      [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ],
+      [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ]
+    ],
+    "extracted_text_matches": true,
+    "log": "experiments/stage0-20261206/paper-build/isj/build.log"
+  },
+  {
+    "venue": "pakdd",
+    "pages": 12,
+    "commands": [
+      [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ],
+      [
+        "bibtex",
+        "manuscript"
+      ],
+      [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ],
+      [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "manuscript.tex"
+      ]
+    ],
+    "extracted_text_matches": true,
+    "log": "experiments/stage0-20261206/paper-build/pakdd/build.log"
+  }
+]

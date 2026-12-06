@@ -1,36 +1,47 @@
-% Structural example only; accepting transitions remain the acceptance definition.
-\begin{minipage}[t]{.48\linewidth}
-\centering
+% Partial structural example; no claim of language equivalence to a task formula.
+\begin{minipage}[t]{.46\linewidth}
+\vspace{0pt}\centering
+{\fontsize{8}{10}\selectfont\bfseries (a) Transition roles}\par\smallskip
 \begin{tikzpicture}[x=\linewidth,y=1cm,>=stealth,
- every node/.style={font=\footnotesize,align=center}]
-\node[circle,draw,fill=blue!8,inner sep=3pt] (a) at (.12,0) {$q_0$};
-\node[circle,draw,fill=green!8,inner sep=3pt] (b) at (.5,0) {$q_1$};
-\node[circle,draw,fill=orange!12,inner sep=3pt] (c) at (.88,0) {$q_2$};
-\draw[->] (a) -- node[above,font=\scriptsize]{progress} (b);
-\draw[->] (b) -- node[above,font=\scriptsize]{progress} (c);
-\draw[->] (a) to[bend right=45] node[below,font=\scriptsize]{$\epsilon$} (b);
-\draw[->] (b) to[out=65,in=115,looseness=5] node[above,font=\scriptsize]{remaining} (b);
-\node[text width=.98\linewidth,inner sep=0pt,font=\footnotesize] at (.5,-1.60)
- {Distances $(2,1,0)$; $Q_F=\{q_2\}$\\4D nodes; 6D edges + guards\\GATv2: 1/2/3 hops $\to$ pooling};
-\end{tikzpicture}
+ every node/.style={font=\fontsize{8}{9.5}\selectfont,align=center},
+ state/.style={circle,draw=black!60,minimum size=17pt,inner sep=2pt},
+ edge/.style={->,line width=.65pt},
+ lab/.style={font=\fontsize{8}{9.5}\selectfont,fill=white,inner sep=1pt}]
+\node[state,fill=black!4] (a) at (.08,0) {$q_0$};
+\node[state,fill=cyan!8] (b) at (.50,0) {$q_1$};
+\node[state,fill=orange!12] (c) at (.91,0) {$q_2$};
+\node[state,fill=black!9] (t) at (.08,-1.09) {$q_\bot$};
+\draw[edge,teal!75!black] (a) -- node[lab,above] {$g_{01}$} (b);
+\draw[edge,teal!75!black] (b) -- node[lab,above] {$g_{12},*$} (c);
+\draw[edge,violet!80!black,dashed] (a) to[bend right=38] node[lab,below] {$\epsilon$} (b);
+\draw[edge,black!55] (b) to[out=60,in=120,looseness=5] node[lab,above] {$g_{11}$} (b);
+\draw[edge,black!55] (c) to[out=60,in=120,looseness=5] node[lab,above] {$g_{22},*$} (c);
+\draw[edge,black!55] (a) -- node[lab,right] {$g_{0\bot}$} (t);
+\draw[edge,black!55] (t) to[out=250,in=290,looseness=5] (t);
+\node[anchor=west,font=\fontsize{8}{9.5}\selectfont,align=left] at (.34,-1.35)
+ {$Q_F=\{q_2\}$, $D=2$\\$d=(2,1,0,\infty)$\\$p=(0,\frac12,1,0)$};
+\end{tikzpicture}\par\smallskip
+{\fontsize{8}{9.5}\selectfont
+\textcolor{teal!75!black}{Solid teal: progress}; gray: remaining.\par
+\textcolor{violet!80!black}{Dashed purple: epsilon}; $*$: accepting.\par
+Vector order: $(q_0,q_1,q_2,q_\bot)$.}
 \end{minipage}\hfill
-\begin{minipage}[t]{.48\linewidth}
-\centering
-\begin{tikzpicture}[x=.65\linewidth,y=2.3cm,>=stealth,
- every node/.style={font=\footnotesize}]
-\draw[->] (0,0) -- (1.13,0) node[right]{$p$};
-\draw[->] (0,0) -- (0,1.13) node[above]{$\beta(p)$};
-\draw[gray!45,dashed] (0,.5) -- (1,.5);
-\draw[gray!45,dashed] (.5,0) -- (.5,1);
-\draw[very thick,violet,domain=0:1,samples=61] plot (\x,{1/(1+exp(-3*(\x-.5)))});
-\fill[violet] (0,.1824255) circle[radius=1.3pt];
-\fill[violet] (.5,.5) circle[radius=1.3pt];
-\fill[violet] (1,.8175745) circle[radius=1.3pt];
-\node[left] at (0,0) {$0$};
-\node[left] at (0,.5) {$0.5$};
-\node[below] at (.5,0) {$0.5$};
-\node[below] at (1,0) {$1$};
-\node[above right,font=\scriptsize] at (0,.1824) {$0.1824$};
-\node[above left,font=\scriptsize] at (1,.8176) {$0.8176$};
+\begin{minipage}[t]{.51\linewidth}
+\vspace{0pt}\centering
+{\fontsize{8}{10}\selectfont\bfseries (b) Semantic feature channels}\par\smallskip
+\begin{tikzpicture}[x=\linewidth,y=1cm,
+ every node/.style={font=\fontsize{8}{9.5}\selectfont,align=left,inner sep=4pt},
+ card/.style={draw=black!40,line width=.4pt,rounded corners=2pt,text width=.91\linewidth}]
+\node[card,fill=teal!6,anchor=north] (node) at (.5,0)
+ {\textbf{Node: 4 coordinates}\\
+ Target, cycle, initial, $\bar d(q)$\\
+ $h_v(q_1)=[0,1,0,\frac12]$};
+\node[card,fill=violet!5,anchor=north,yshift=-2mm] (edge) at (node.south)
+ {\textbf{Edge: 6 coordinates}\\
+ Progress, remaining, $0$, epsilon,\\target, $\bar d(q')$\\
+ $h_e(q_1,g_{12},q_2)=[1,0,0,0,1,0]$};
+\node[card,fill=black!3,anchor=north,yshift=-2mm] at (edge.south)
+ {Guard $g_e$: encoded separately.\\
+ Acceptance is on transitions.};
 \end{tikzpicture}
 \end{minipage}

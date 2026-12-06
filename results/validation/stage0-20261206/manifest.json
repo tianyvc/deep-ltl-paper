@@ -1,0 +1,19 @@
+{
+  "source": "experiments/stage0-20261206",
+  "files": {
+    "README.md": "5763cf8643f22ce01538a8c6ccb815a5833d9e725d1ac32fb5f6ee5b24919376",
+    "before.json": "df8f807e400f01eaf1633c3e180378b0e95cad9733c269cc98faacc7b17b9ccc",
+    "restoration.json": "4af7c40ea9cba0652d8c426060854a99e09f00e056da91a65ba3826bb11e3a5f",
+    "checks.json": "bbec021997ea4670821b6ce32ec69198e89060bd3ccc6e613fc01c2d6a9450c8",
+    "mapping.json": "0d41deb36a5a2909f73abf09f5580ff5957eb2b5c28c78df669476b73a4c9e71",
+    "upstream.json": "cfaf78a48099b5024201941bd4485f76b7da22937e7b1ffe9439eff6a432ed77",
+    "runtime.json": "35b859cae5acc98f3400fc41d8edc2c35c15e8d74326a47554c67f4612f01f87",
+    "evaluations.json": "0e04ac500819f16765dbebabecddf3eaea803916b75c4c420e6b343bff8b12e9",
+    "paper-build.json": "0733f3320e734ba77dc002ddd858e5e82101a70f40d339825051e23de57aa383",
+    "transition.log": "bbb56161676723786e702f361b333ce49a1c318a620a520ed57828cf02b610ea",
+    "contracts.log": "cd2e1a405eb4e142ed443a7b926c71553cc79438bb43af5251d3aa78bd58b21c",
+    "mapping.log": "fd9296c59208c644814e71befa6b0d797e6342a45fa00402673c7ef8efae2c1e",
+    "upstream.log": "25ca4cf6c678d6bbe79ab0efb5684d96aca71e48b8d93a589b1396c021b6c07a"
+  },
+  "note": "Compact stage-0 evidence retained after cleanup."
+}\n

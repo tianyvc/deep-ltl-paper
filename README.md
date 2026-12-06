@@ -69,6 +69,7 @@ python tests/test_curriculum_transition.py
 python tests/test_tlt_curriculum.py
 python tests/test_paper_mapping.py --output experiments/checks/mapping.json
 python scripts/verify_tlt_upstream.py --output experiments/checks/upstream.json
+python scripts/verify_reproduction_protocol.py --output experiments/checks/protocol.json
 python tests/test_runtime.py --output experiments/runtime-new \
   --report experiments/checks/runtime.json
 ```
@@ -99,5 +100,6 @@ python scripts/build_paper_versions.py --check-exports
 - [终稿评估、投稿要求与目标建议](docs/SUBMISSION_GUIDE.md)
 - [IEEE/PAKDD两版源码、页数与修改对照](docs/PAPER_VERSIONS.md)
 - [目录维护、归档恢复与发布方式](docs/WORKSPACE.md)
+- [论文级复现协议](configurations/reproduction_protocol.json)
 
 项目许可见 [LICENSE](LICENSE)，第三方组件沿用各自许可证。训练输出、缓存和历史档案不进入活动仓库。

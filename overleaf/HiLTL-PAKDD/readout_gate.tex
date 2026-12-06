@@ -1,0 +1,57 @@
+% Graph readout and analytic weights, with fixed typography in both templates.
+\begin{minipage}[t]{.49\linewidth}
+\vspace{0pt}\centering
+{\fontsize{8}{10}\selectfont\bfseries (a) Graph depth and readout}\par\smallskip
+\begin{tikzpicture}[x=\linewidth,y=1cm,>=stealth,
+ every node/.style={font=\fontsize{8}{9.5}\selectfont,align=center},
+ block/.style={draw=black!50,line width=.4pt,rounded corners=1.5pt,
+  inner sep=3pt,text width=.23\linewidth,fill=teal!7}]
+\foreach \i/\x in {1/.16,2/.50,3/.84} {
+ \node[block] (h\i) at (\x,0) {$\mathbf H^{(\i)}$\\$\i$-hop};
+ \node[block,fill=cyan!5] (z\i) at (\x,-1.02) {$\mathbf z^{(\i)}$};
+ \draw[->,black!65] (h\i) -- node[right,font=\fontsize{7}{8}\selectfont,inner sep=1pt] {pool} (z\i);
+}
+\draw[->,black!65] (h1) -- (h2);
+\draw[->,black!65] (h2) -- (h3);
+\node[draw=black!50,line width=.4pt,fill=teal!4,rounded corners=1.5pt,
+ text width=.91\linewidth,inner sep=4pt,anchor=north,
+ font=\fontsize{8}{9.5}\selectfont] (out) at (.5,-1.53)
+ {MSGNN on: $[\mathbf z^{(1)};\mathbf z^{(2)};\mathbf z^{(3)}]$\\
+ MSGNN off: $\mathbf z^{(3)}$};
+\foreach \i/\x in {1/.16,2/.50,3/.84}
+ \draw[->,black!65] (z\i.south) -- (\x,-1.53);
+\node[font=\fontsize{8}{9.5}\selectfont,anchor=north,yshift=-2mm] at (out.south)
+ {3 GATv2 layers; residuals + LayerNorm};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}
+\vspace{0pt}\centering
+{\fontsize{8}{10}\selectfont\bfseries (b) TD/MC fusion weights}\par\smallskip
+\begin{tikzpicture}[x=.72\linewidth,y=1.65cm,>=stealth,
+ every node/.style={font=\fontsize{8}{9.5}\selectfont}]
+\draw[gray!20] (0,1) -- (1,1);
+\draw[gray!35,dashed] (0,.5) -- (1,.5);
+\draw[gray!35,dashed] (.5,0) -- (.5,1);
+\draw[->,black!65] (0,0) -- (1.08,0) node[right] {$p$};
+\draw[->,black!65] (0,0) -- (0,1.08);
+\draw[thick,violet!80!black,domain=0:1,samples=61]
+ plot (\x,{1/(1+exp(-3*(\x-.5)))});
+\draw[thick,cyan!65!black,dashed,domain=0:1,samples=61]
+ plot (\x,{1-1/(1+exp(-3*(\x-.5)))});
+\foreach \p/\b in {0/.1824255,.5/.5,1/.8175745}
+ \fill[violet!80!black] (\p,\b) circle[radius=1.2pt];
+\node[left] at (0,0) {$0$};
+\node[left] at (0,.5) {$0.5$};
+\node[left] at (0,1) {$1$};
+\node[below] at (.5,0) {$0.5$};
+\node[below] at (1,0) {$1$};
+\node[above right,inner sep=2pt] at (0,.1824) {$0.1824$};
+\node[above left,inner sep=2pt] at (1,.8176) {$0.8176$};
+\draw[thick,violet!80!black] (0,1.40) -- (.13,1.40);
+\node[anchor=west] at (.16,1.40) {MC: $\beta=\sigma(3(p-0.5))$};
+\draw[thick,cyan!65!black,dashed] (0,1.20) -- (.13,1.20);
+\node[anchor=west] at (.16,1.20) {TD: $1-\beta$};
+\node[align=center,anchor=north] at (.5,-.20)
+ {Structural proximity $p=1-\bar d(q)$\\Fixed gate; analytic curves};
+\end{tikzpicture}
+\end{minipage}
