@@ -1,6 +1,6 @@
 # IEEE Systems Journal 与 PAKDD 两版论文修改说明
 
-更新日期：2026-10-30。本文件已按本轮图文恢复、引文恢复及排版复查重写，替代上一版“6/10页、18篇引用”的说明。内容基准始终是作者确认的 [HiLTL-final 长稿](../overleaf/HiLTL-final/LTL/manuscript.tex)。长稿、原始图片和原始参考文献没有修改；本轮没有修改训练代码、编造数据、重跑性能实验、提交 Git 或推送。
+2026-11-08 终稿为 ISJ 8 页、PAKDD 12 页，已在阶段 0 恢复至 `overleaf/`。复查与恢复来源见 [阶段 0 记录](../results/validation/stage0-20261206/README.md)。以下保留 2026-10-30 的版本说明。内容基准为作者确认的 [HiLTL-final 长稿](../overleaf/HiLTL-final/LTL/manuscript.tex)。
 
 ## 1. 当前交付
 
@@ -11,10 +11,7 @@
 
 两版均为独立目录，含 `manuscript.tex`、三份矢量图源码 `architecture.tex` / `semantics_gate.tex` / `performance.tex`、`ref.bib`、原始轨迹图和成品PDF；PAKDD另含官方 `llncs.cls` 与 `splncs04.bst`。
 
-可直接导入Overleaf的完整源文件包，由构建脚本生成在忽略的输出目录：
-
-- [IEEE源文件ZIP](../experiments/venue-versions-20261030/exports/HiLTL-ISJ-source.zip)
-- [PAKDD源文件ZIP](../experiments/venue-versions-20261030/exports/HiLTL-PAKDD-source.zip)
+当前源文件可直接从 `overleaf/HiLTL-ISJ/` 和 `overleaf/HiLTL-PAKDD/` 上传至 Overleaf。旧导出 ZIP 已随历史构建产物清理。
 
 ## 2. 本轮针对四项反馈的处理
 

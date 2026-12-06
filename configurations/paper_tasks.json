@@ -1,5 +1,5 @@
 {
-  "source": "overleaf/TLT/manuscript.tex, Table Task Evaluation Set; Letter uses a/b/c substitution. Recurrent formulas are diagnostic templates, not exhaustive paper benchmarks.",
+  "source": "overleaf/HiLTL-final/LTL/manuscript.tex, Table Task Evaluation Set. Letter uses a/b/c substitution. Recurrent formulas are diagnostic templates.",
   "environments": {
     "PointLtl2-v0": {
       "finite": [

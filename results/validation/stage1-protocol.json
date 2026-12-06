@@ -1,7 +1,8 @@
 {
   "protocol_version": "hiltl-paper-reproduction-v1",
+  "protocol_sha256": "1f3de16dcba030c5fe5e0b7a82dd5b3ab36f83963d44c2afd296190ec6b4cfa3",
   "paper_source_sha256": "0820cc85ae27b176a101b0c9f03b4fd9b41d747993ad59d1034043d497694e26",
-  "task_source_sha256": "666c1a1bb7d8045bfd9bceb52dadf819df7d9c7c2f116ca6e4dfd437b1685e0c",
+  "task_source_sha256": "e6999e0ccbc09b9d3d4959bc88aeaf47014d664061734f2ce9f3eaac8ff72ff3",
   "implementation_sources": {
     "src/model/tlt_sequence.py": "cb8a50990eb54bd86de812b81c9fafc977c1ffa1b6403166cdc143373c923692",
     "src/torch_ac/algos/tlt_ppo.py": "87ab268a95941ea0f46fe50584c4caee2cbc2f2c3657a8029e9d764e0fd2ba74"
@@ -21,8 +22,25 @@
       -1.0,
       1.0
     ],
-    "mc_loss_weight": 0.3,
-    "evaluation_episodes_per_seed": 500
+    "mc_loss_weight": 0.3
+  },
+  "declared_evaluation": {
+    "episodes_per_seed": 500,
+    "episode_allocation_across_tasks": null,
+    "success_rate_denominator": "completed finite-task episodes",
+    "secondary_metrics": [
+      "mean completion steps",
+      "cumulative reward"
+    ],
+    "maintained_action_selection": {
+      "PointLtl2-v0": "deterministic",
+      "LetterEnv-v0": "sample",
+      "FlatWorld-v0": "sample"
+    },
+    "external_reference_methods": [
+      "LTL2Action",
+      "GCRL-LTL"
+    ]
   },
   "declared_configurations": {
     "baseline": {
@@ -72,16 +90,21 @@
     "supported_by_maintained_entrypoint": false,
     "reason": "The final paper does not specify a unique Options learner and termination protocol."
   },
-  "known_implementation_gaps": [
-    "long_value_head_environment_state",
-    "actor_advantage_clipping",
-    "historical_automaton_counts",
-    "options_full_all"
-  ],
+  "implementation_coverage": {
+    "semantic_graph_and_fixed_fusion": "integration_checked",
+    "td_and_completed_episode_mc": "integration_checked",
+    "logical_history_and_multilayer_readout": "integration_checked",
+    "long_value_head_environment_state": "pending_implementation",
+    "actor_advantage_clipping": "pending_implementation",
+    "historical_automaton_counts": "pending_historical_artifacts",
+    "options_full_all": "historical_reference",
+    "reported_evaluation_protocol": "pending_historical_artifacts",
+    "paper_scale_performance": "pending_full_run"
+  },
   "checks": {
-    "fixed_gate": true,
-    "mc_weight": true,
-    "three_gat_layers": true,
-    "options_explicitly_historical": true
+    "finite_and_recurrent_tasks_match": true,
+    "maintained_configuration_flags_match": true,
+    "options_recorded_as_historical": true,
+    "automaton_counts_match_stage0_evidence": true
   }
 }
